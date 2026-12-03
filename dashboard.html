@@ -1,0 +1,1625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<script>try { var t = localStorage.getItem("sc-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23121722%22/%3E%3Cg stroke=%22%23ffc53d%22 stroke-width=%224.5%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2%22/%3E%3C/g%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2215%22 fill=%22%23ffc53d%22/%3E%3Cpath d=%22M35 19 L24 34 H31 L28 45 L40 29 H33 Z%22 fill=%22%23121722%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta name="theme-color" content="#121722">
+<meta name="apple-mobile-web-app-title" content="SolarCharge">
+<title>SolarCharge</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --surface: #fcfcfb;
+  --surface-2: #f0efec;
+  --border: #e2e0da;
+  --text: #0b0b0b;
+  --text-2: #52514e;
+  --text-3: #7c7a74;
+  --grid: #e6e4de;
+  --s-house: #2a78d6;
+  --s-solar: #eb6834;
+  --s-car: #3a3d44;
+  --s-cabin: #7a4fd4;
+  --e-export: #1a9e5c;
+  --e-grid: #d23b3b;
+  --wx-lo: #2f8fbf;
+  --wx-hi: #c97a12;
+  --wx-rain: #2a7fc9;
+  --s-outside: #c08a1e;
+  --t-left: #d1612f;
+  --t-right: #2a78d6;
+  --good: #0ca30c;
+  --warn: #b77800;
+  --crit: #d03b3b;
+  --accent: #2a78d6;
+  --accent-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211;
+    --surface: #1a1a19;
+    --surface-2: #232321;
+    --border: #2e2e2b;
+    --text: #f0efec;
+    --text-2: #c3c2b7;
+    --text-3: #8f8e86;
+    --grid: #2a2a27;
+    --s-house: #3987e5;
+    --s-solar: #d95926;
+    --s-car: #eef1f5;
+    --s-cabin: #a17ff0;
+    --e-export: #3ad38a;
+    --e-grid: #f05a5a;
+    --wx-lo: #9fd4ec;
+    --wx-hi: #f0b45a;
+    --wx-rain: #7dbcf0;
+    --s-outside: #e0b04a;
+    --t-left: #e67a45;
+    --t-right: #4f97ec;
+    --good: #2fbf2f;
+    --warn: #fab219;
+    --crit: #e66767;
+    --accent: #3987e5;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211;
+  --surface: #1a1a19;
+  --surface-2: #232321;
+  --border: #2e2e2b;
+  --text: #f0efec;
+  --text-2: #c3c2b7;
+  --text-3: #8f8e86;
+  --grid: #2a2a27;
+  --s-house: #3987e5;
+  --s-solar: #d95926;
+  --s-car: #eef1f5;
+  --s-cabin: #a17ff0;
+  --e-export: #3ad38a;
+  --e-grid: #f05a5a;
+  --wx-lo: #9fd4ec;
+  --wx-hi: #f0b45a;
+  --wx-rain: #7dbcf0;
+  --s-outside: #e0b04a;
+  --t-left: #e67a45;
+  --t-right: #4f97ec;
+  --good: #2fbf2f;
+  --warn: #fab219;
+  --crit: #e66767;
+  --accent: #3987e5;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+h1 { font-size: 20px; font-weight: 650; margin: 0; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+h1 img { width: 28px; height: 28px; border-radius: 7px; }
+.nav { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; }
+.nav a { font-size: 14px; color: var(--text-2); text-decoration: none; padding: 4px 12px; border-radius: 7px; }
+.nav a.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 550; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--text-2); background: var(--surface);
+}
+.pill.dry { color: var(--warn); border-color: currentColor; }
+.pill.live { color: var(--good); border-color: currentColor; }
+.pill.sim { color: var(--accent); border-color: currentColor; }
+.pill.stale { color: var(--crit); border-color: currentColor; }
+.clock { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+/* the next reading: a ring that fills over the 10 seconds between reads */
+.readind { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-3); }
+.readind svg { width: 16px; height: 16px; transform: rotate(-90deg); }
+.readind circle { fill: none; stroke-width: 2.6; }
+.readind .bg { stroke: var(--border); }
+.readind .fg { stroke: var(--accent); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; }
+.readind .fg.run { animation: readfill 10s linear forwards; }
+.readind.err .fg { stroke: var(--crit); stroke-dashoffset: 0; animation: none; }
+.readind.err { color: var(--crit); }
+@keyframes readfill { to { stroke-dashoffset: 0; } }
+@media (max-width: 760px) { .readind .t { display: none; } }
+/* phones: keep the header on one line, letting the status pill shorten if it must */
+@media (max-width: 600px) {
+  header { flex-wrap: nowrap; }
+  header h1 { flex: none; }
+  header h1 .t { display: none !important; }   /* the icon is enough here; the status needs the room */
+  #runpill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .readind { flex: none; gap: 0; }
+  .clock { flex: none; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .readind .fg.run { animation: none; stroke-dashoffset: 0; } }
+.theme { background: none; border: 1px solid var(--border); color: var(--text-2); border-radius: 8px;
+  font: inherit; font-size: 13px; padding: 3px 9px; cursor: pointer; }
+
+
+/* ---- energy scene */
+.scene { position: relative; border-radius: 18px; overflow: hidden; margin-bottom: 14px; border: 1px solid #262a31;
+  background: radial-gradient(120% 80% at 50% 0%, #19202c 0%, #121722 55%, #0c1016 100%); }
+.scene svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%); }
+.scene text { paint-order: stroke; stroke: rgba(4,8,16,.5); stroke-width: 4px; stroke-linejoin: round; }
+.scene .lbl { fill: #c9d0da; font-size: 24px; font-weight: 500; letter-spacing: .02em; }
+.scene .val { fill: #ffffff; font-size: 44px; font-weight: 650; letter-spacing: -.01em; }
+.scene .val .u { font-size: 26px; font-weight: 500; fill: #e9edf2; }
+.scene .val .up, .scene .val .soc { fill: #3ad38a; }
+.scene .sub { fill: #b9c1cc; font-size: 19px; }
+.scene .lead { stroke: #ffffff; stroke-opacity: .55; stroke-width: 1.3; }
+.scene .dot { fill: #ffffff; }
+/* energy flows as short pulses with a fading tail behind them, one at a time on each wire, faster as the power
+   rises. Each pulse is stacked dashes: the bright head, a smooth tail built from faint pieces, and a soft
+   glow, all moving together (layered strokes rather than a blur filter, so the motion stays smooth).
+   The script sets each piece's dash, --a to --b (one pass along the wire) and the timing */
+.scene .flow, .scene .flowpart { fill: none; stroke-linecap: round; stroke-linejoin: round; animation: sceneflow 2s linear infinite; }
+.scene .flow { stroke-width: 6; }
+/* the tail: ten faint pieces of increasing length laid over each other, so it brightens smoothly towards the
+   head. Square ends, so the pieces don't make bumps where each one stops */
+.scene .flowpart.tl { stroke-width: 5; stroke-opacity: .17; stroke-linecap: butt; }
+.scene .flowpart.g1 { stroke-width: 16; stroke-opacity: .22; }
+.scene .flow.idle, .scene .flowtrack.idle, .scene .flowpart.idle { opacity: 0; animation: none; }
+.scene .flowtrack { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .3; transition: opacity .6s; }
+@keyframes sceneflow { from { stroke-dashoffset: var(--a); } to { stroke-dashoffset: var(--b); } }
+.scene .cable { fill: none; stroke: #f2f5fa; stroke-width: 4; stroke-linecap: round; opacity: 0; transition: opacity .6s; }
+.scene .cable.on { opacity: .4; }   /* dimmer while charging, so the pulse can be seen running down it into the car */
+@media (max-width: 600px) {
+  .scene svg { -webkit-mask-image: none; mask-image: none; }
+  .scene #s-homesub { display: none; }
+  .scene .sub { font-size: 30px; fill: #d3d9e2; transform: translateY(20px); }
+  .scene #s-carrange { transform: translateY(28px); }
+  .scene .lead { stroke-width: 3; }
+  .scene .lbl { font-size: 36px; transform: translateY(-18px); }
+  .scene .val { font-size: 62px; }
+  .scene .val .u { font-size: 34px; }
+  .scene text { stroke-width: 7px; }
+}
+@media (prefers-reduced-motion: reduce) { .scene .flow { animation: none; stroke-dasharray: none !important; stroke-dashoffset: 0; } }
+
+/* ---- two column top: picture left, controls right */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: stretch; margin-bottom: 14px; }
+.hero .scene { margin-bottom: 0; display: flex; align-items: center; }
+.hero .scene svg { max-width: none; }
+.hero .main { grid-template-columns: 1fr; margin-bottom: 0; align-content: start; }
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero .main { grid-template-columns: 1.25fr 1fr; }
+  .hero .scene svg { max-width: 760px; }
+}
+@media (max-width: 760px) { .hero .main { grid-template-columns: 1fr; } }
+@media (min-width: 961px) {
+  .hero .scene .lbl { font-size: 30px; }
+  .hero .scene .val { font-size: 54px; }
+  .hero .scene .val .u { font-size: 31px; }
+  .hero .scene .sub { font-size: 25px; }
+  .hero .scene .lead { stroke-width: 1.8; }
+  .hero .scene .lbl { transform: translateY(-6px); }
+  .hero .scene .sub { transform: translateY(6px); }
+}
+
+/* ---- full charge schedule */
+.sched { margin-bottom: 14px; }
+.sched .top { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+.sched .headline { flex: 1 1 280px; }
+.sched .due { font-size: 22px; font-weight: 650; letter-spacing: -.01em; margin: 4px 0 2px; }
+.sched .due.ok { color: var(--text); }
+.sched .due.soon { color: var(--warn); }
+.sched .due.late { color: var(--crit); }
+.sched .meta { font-size: 13px; color: var(--text-2); }
+.sched .why { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+.sched .why a { color: inherit; }
+.sched .btn { font: inherit; font-size: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+  border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.sched .btn:hover { color: var(--text); border-color: var(--text-3); }
+.days7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.day7 { border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; text-align: center; background: var(--surface); position: relative; }
+.day7 .dn { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.day7 .dt { font-size: 11px; color: var(--text-3); }
+.day7 .ic { height: 26px; margin: 4px auto 2px; display: block; }
+.day7 .kw { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day7 .lb { font-size: 11px; color: var(--text-3); min-height: 15px; }
+.day7.away { opacity: .55; }
+.day7.best { border-color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.day7 .tag { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.day7.best .tag { background: var(--good); color: #fff; }
+.day7.dueday:not(.best) .tag { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+@media (max-width: 560px) { .days7 { grid-template-columns: repeat(4, 1fr); row-gap: 14px; } .day7 .lb { display: none; } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; box-shadow: var(--shadow);
+}
+.card h2 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0 0 12px;
+  text-transform: uppercase; letter-spacing: .05em; }
+.grid { display: grid; gap: 14px; }
+.tile .label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.tile .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; margin-top: 4px;
+  font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--text-2); margin-left: 3px; }
+.tile .sub { font-size: 13px; color: var(--text-3); margin-top: 4px; min-height: 19px; }
+
+.main { grid-template-columns: 1.25fr 1fr; margin-bottom: 14px; }
+@media (max-width: 760px) { .main { grid-template-columns: 1fr; } }
+.reason { font-size: 18px; font-weight: 550; line-height: 1.35; margin: 2px 0 14px; min-height: 48px; }
+/* the mode buttons: --bw wide each, three across */
+:root { --bw: 118px; }
+@media (max-width: 520px) { :root { --bw: calc((100vw - 96px) / 3); } }
+/* push buttons: each raised on its own; the mode in use is pressed in, with a lit indicator */
+.modes { display: inline-grid; grid-template-columns: repeat(3, var(--bw)); gap: 8px; max-width: 100%; padding: 2px 0 4px; }
+.modes button {
+  position: relative; font: inherit; font-size: 14px; font-weight: 600; height: 42px; padding: 10px 2px 0;
+  border-radius: 9px; border: 1px solid var(--border); cursor: pointer; white-space: nowrap; color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface-2) 70%, #fff 30%), var(--surface-2));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--surface-2) 70%, #000 30%), 0 4px 8px rgba(0,0,0,.25);
+  transition: transform .08s, box-shadow .08s;
+}
+/* the indicator light above each label */
+.modes button::before {
+  content: ""; position: absolute; top: 6px; left: 50%; width: 14px; height: 3px; margin-left: -7px; border-radius: 2px;
+  background: color-mix(in srgb, var(--text-3) 45%, transparent);
+}
+@media (max-width: 520px) { .modes button { font-size: 13px; } }
+@media (max-width: 380px) { .modes button { font-size: 12px; letter-spacing: -0.2px; } }
+.modes button:hover { color: var(--text); }
+.modes button:active { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--surface-2) 70%, #000 30%), 0 1px 3px rgba(0,0,0,.25); }
+.modes button.on {
+  transform: translateY(2px); color: var(--text);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, var(--surface-2)), color-mix(in srgb, var(--accent) 12%, var(--surface-2)));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.35), 0 1px 0 color-mix(in srgb, var(--surface-2) 70%, #000 30%);
+}
+.modes button.on::before { background: var(--accent); box-shadow: 0 0 6px var(--accent), 0 0 2px var(--accent); }
+.modes button:disabled { opacity: .6; cursor: wait; }
+.modehelp { font-size: 13px; color: var(--text-3); margin-top: 10px; min-height: 38px; }
+.side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.side .sched { margin-bottom: 0; }
+/* Car card: everything about the charge in one place, like the Tesla app */
+.limitcard h2 { margin: 0 0 10px; }
+.cbatt { display: flex; align-items: center; gap: 10px; }
+.cbatt .bicon { width: 34px; height: 16px; border: 2px solid var(--text-3); border-radius: 4px; position: relative; padding: 2px; flex: none; }
+.cbatt .bicon::after { content: ""; position: absolute; right: -5px; top: 4px; width: 3px; height: 6px; border-radius: 0 2px 2px 0; background: var(--text-3); }
+.cbatt .bicon i { display: block; height: 100%; border-radius: 1px; background: var(--text-2); }
+.cbatt b { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.cbatt .bolt { width: 18px; height: 22px; fill: var(--good); display: none; }
+.cbatt .crange { margin-left: auto; font-size: 15px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.limitcard.charging .cbatt b { color: var(--good); }
+.limitcard.charging .cbatt .bicon i { background: var(--good); }
+.limitcard.charging .cbatt .bolt { display: block; }
+.cwhen { font-size: 15px; color: var(--text-2); margin: 8px 0 14px; }
+.cline { font-size: 15px; font-weight: 650; }
+.cline span { font-weight: 500; color: var(--text-2); }
+.cstats { font-size: 14px; color: var(--text-3); margin-top: 4px; font-variant-numeric: tabular-nums; }
+/* the slider: green up to the battery level, the thumb is the charge limit (50 to 100%) */
+.lslider { position: relative; height: 34px; margin: 10px 11px 0; cursor: pointer; touch-action: none; outline: none; }
+.lslider .ltrack { position: absolute; left: 0; right: 0; top: 15px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.lslider .lsoc { position: absolute; left: 0; top: 0; bottom: 0; background: var(--good); width: 0; transition: width .4s; }
+.lslider .lthumb { position: absolute; top: 7px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #f2f4f7;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4); transition: left .25s; }
+.lslider.drag .lthumb { transition: none; transform: scale(1.12); }
+.lslider:focus-visible .lthumb { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lslider .ltip { position: absolute; top: -14px; transform: translateX(-50%); font-size: 12px; font-weight: 650; color: var(--text);
+  background: var(--surface-2); padding: 1px 6px; border-radius: 5px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.lslider.drag .ltip, .lslider.sending .ltip { opacity: 1; }
+.lslider.sending .lthumb { animation: lpulse 1s ease-in-out infinite; }
+@keyframes lpulse { 50% { opacity: .55; } }
+.limitnote { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+.limitnote.bad { color: var(--crit); }
+.limitnote:empty { display: none; }
+/* surplus solar available for the car: one figure, green once there's enough to start charging */
+.avail { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px;
+  padding-top: 12px; border-top: 1px solid var(--border); cursor: default; }
+.avail span { font-size: 14px; color: var(--text-2); }
+.avail b { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.avail b.enough { color: var(--good); }
+
+dl.kv { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; margin: 0; font-size: 14px; }
+dl.kv dt { color: var(--text-2); }
+dl.kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ok { color: var(--good); } .bad { color: var(--crit); } .warn { color: var(--warn); }
+
+.today { grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+.stat .value { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat .value small { font-size: 13px; color: var(--text-2); font-weight: 500; margin-left: 2px; }
+.stat .label { font-size: 12px; color: var(--text-2); }
+
+.charthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.charthead h2 { margin: 0; }
+.legendrow { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-2); }
+.legendrow span { display: inline-flex; align-items: center; gap: 6px; }
+/* chart legends double as switches: tap a series to hide or show its line */
+.legendrow.toggles button { font: inherit; font-size: 13px; color: var(--text-2); background: none; border: 1px solid transparent;
+  border-radius: 999px; padding: 2px 8px 2px 6px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.legendrow.toggles button:hover { border-color: var(--border); }
+.legendrow.toggles button[aria-pressed="false"] { opacity: .45; text-decoration: line-through; }
+.legendrow.toggles button[aria-pressed="false"] .swatch { background: transparent !important; outline: 1.5px solid var(--text-3); outline-offset: -1.5px; }
+.range { margin-left: auto; display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; }
+.range button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--text-2);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+.range button { white-space: nowrap; }
+@media (max-width: 600px) { .range button { padding-left: 7px; padding-right: 7px; font-size: 12px; } }
+.range button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.chart { position: relative; height: 280px; }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart .axis text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .solararea { opacity: .12; }
+.chart .cross { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .dot { stroke: var(--surface); stroke-width: 2; }
+.chart .dlabel { font-size: 11px; font-weight: 600; fill: var(--text-2); }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  min-width: 150px; display: none; z-index: 5;
+}
+.tip .t { color: var(--text-3); font-size: 12px; margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 7px; }
+.tip .r b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart.short { height: 220px; }
+.chart .earea { opacity: .1; }
+.swatch.dashed { height: 3px; width: 14px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--dash, var(--text-3)) 0 4px, transparent 4px 7px) !important; }
+.carstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.carstats[hidden] { display: none; }
+.cs { background: var(--surface-2); border-radius: 10px; padding: 9px 12px; }
+.cs .l { font-size: 12px; color: var(--text-2); }
+.cs .l span { color: var(--text-3); }
+.cs .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.cs .v small { font-size: 12px; color: var(--text-2); font-weight: 500; margin-left: 2px; }
+.cs .v .sub2 { font-size: 12px; font-weight: 500; color: var(--text-2); margin-top: 1px; }
+.cs .tyres { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 18px; font-size: 15px; }
+.cs .tyres .low { color: var(--warn); }
+.cs .tyres .pos { font-size: 11px; font-weight: 600; color: var(--text-3); margin: 0 5px 0 0; }
+@media (max-width: 760px) { .carstats { grid-template-columns: 1fr 1fr; } }
+.exports { font-size: 13px; color: var(--text-3); margin-top: 12px; line-height: 1.7; }
+.exports a { color: var(--accent); text-decoration: none; margin-right: 10px; white-space: nowrap; }
+.exports a:hover { text-decoration: underline; }
+.legendrow b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.chartnote { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+.empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--text-3); font-size: 14px; }
+
+.bottom { grid-template-columns: 1fr 1fr; }
+@media (max-width: 760px) { .bottom { grid-template-columns: 1fr; } }
+ul.events { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; font-size: 14px; }
+ul.events li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
+ul.events li:first-child { border-top: 0; }
+ul.events time { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 4px; border-top: 1px solid var(--border); }
+th { font-weight: 600; color: var(--text-2); font-size: 12px; border-top: 0; }
+th:first-child, td:first-child { text-align: left; }
+.muted { color: var(--text-3); }
+footer { margin-top: 18px; font-size: 12px; color: var(--text-3); text-align: center; }
+
+.theme { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0 !important; }
+.theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme .i-moon path { fill: currentColor; stroke: none; }
+.theme .i-sun { display: none; }
+:root[data-theme="dark"] .theme .i-sun { display: block; }
+:root[data-theme="dark"] .theme .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .i-sun { display: block; }
+  :root:not([data-theme="light"]) .theme .i-moon { display: none; }
+}
+.theme:hover { color: var(--text); }
+
+/* ---- weather */
+.wx { margin-bottom: 14px; }
+.wxtop { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.wxnow { display: flex; align-items: center; gap: 14px; }
+.wxbig .ic { width: 52px; height: 52px; }
+.wxtemp { font-size: 34px; font-weight: 650; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.wxcond { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+.wxtoday { text-align: right; font-size: 20px; font-variant-numeric: tabular-nums; }
+.wxtoday .lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
+.wxtoday .range2 { display: inline-flex; align-items: baseline; gap: 5px; }
+.wxtoday .k { font-size: 12px; color: var(--text-2); }
+.wxtoday .k + .lo, .wxtoday .k + .hi { margin-right: 8px; }
+.wxtoday .hi { margin-right: 0 !important; }
+.wxtoday .lo { color: var(--wx-lo); font-weight: 600; margin-right: 6px; }
+.wxtoday .hi { color: var(--wx-hi); font-weight: 600; }
+.wxtoday .rain { font-size: 13px; color: var(--wx-rain); margin-top: 4px; }
+.wxhours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(58px, 1fr); gap: 4px; margin-top: 14px;
+  overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.wxhours::-webkit-scrollbar { display: none; }
+.wxh { text-align: center; padding: 8px 2px; border-radius: 10px; }
+.wxh.now { background: var(--surface-2); }
+.wxh.best .pv { color: var(--good); font-weight: 650; }
+.wxh .t { font-size: 12px; color: var(--text-2); }
+.wxh .ic { width: 28px; height: 28px; margin: 5px auto 3px; display: block; }
+.wxh .tp { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.wxh .rn { font-size: 11px; color: var(--wx-rain); margin-top: 2px; }
+.wxh .pv { font-size: 11px; color: var(--text-3); margin-top: 1px; font-variant-numeric: tabular-nums; }
+.wxnote { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+@media (max-width: 600px) { .wxtoday { text-align: left; width: 100%; } }
+.wxnote a { color: inherit; }
+
+/* ---- car status, notices and battery health */
+.cstat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 760px) { .cstat { grid-template-columns: 1fr 1fr; } }
+.cs .v.sm { font-size: 15px; font-weight: 600; }
+.cs .v .ok { color: var(--good); }
+.cs .v .warn { color: var(--warn); }
+.cs .v .dim { color: var(--text-3); font-weight: 500; }
+.notices:empty { display: none; }
+.notices { display: grid; gap: 6px; margin: 10px 0 12px; }
+.notice { font-size: 13px; padding: 8px 11px; border-radius: 9px; background: var(--surface-2); border-left: 3px solid var(--warn); }
+.notice.info { border-left-color: var(--accent); }
+.hstats { margin: 0 0 10px; }
+
+#carstats { margin-top: 10px; }
+#carstats[hidden] { display: none; }
+.subhead { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); }
+.subh { font-size: 12px; font-weight: 600; color: var(--text-3); margin: 0; letter-spacing: .06em; text-transform: uppercase; }
+nav a[hidden] { display: none !important; }
+/* tabs stay at the top while scrolling; the shadow paints the page colour edge to edge behind them */
+header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding: 12px 0; margin-top: -12px;
+  box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px); }
+header.stuck { box-shadow: 0 0 0 100vmax var(--bg), 0 1px 0 100vmax var(--border); }
+@media (max-width: 600px) {
+  header { gap: 8px 6px; }
+  header h1 .t { display: none; }
+  header h1 img { width: 26px; height: 26px; }
+  header nav a, header .nav a { padding: 4px 5px; font-size: 12.5px; }
+  header nav, header .nav { padding: 3px; }
+}
+
+/* on a phone, the tabs move to a bar along the bottom with icons, like an app */
+.tabbar { display: none; }
+@media (max-width: 600px) {
+  header nav, header .nav { display: none; }
+  header h1 .t { display: inline; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface);
+    border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0;
+    font-size: 11px; font-weight: 550; color: var(--text-3); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tabbar a span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tabbar a.on { color: var(--accent); }
+  .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+.tab[hidden] { display: none; }
+.hero .sched { margin-bottom: 0; }
+.hero .days7 { gap: 5px; }
+.hero .day7 { padding: 8px 2px; }
+.hero .day7 .lb { display: none; }
+ul.events.tall { max-height: 640px; }
+.bill { margin-bottom: 14px; }
+.billtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.billtop h2 { margin: 0; }
+.billgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 760px) { .billgrid { grid-template-columns: 1fr; gap: 6px; } }
+.bill .billhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.billbig { font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.billsub { font-size: 13px; color: var(--text-2); margin-top: 3px; }
+.billproj { text-align: right; }
+.billproj .lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.billmid { font-size: 20px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.billbar { height: 6px; border-radius: 999px; background: var(--surface-2); margin: 12px 0 6px; overflow: hidden; }
+.billbar .fill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; }
+.billtbl td { padding: 7px 4px; }
+.billtbl td.k { color: var(--text-2); }
+.billtbl td.k small { display: block; color: var(--text-3); font-size: 12px; }
+.billtbl tr.tot td { font-weight: 650; border-top: 2px solid var(--border); }
+.billtbl .cr { color: var(--good); }
+.billnote { font-size: 12px; color: var(--text-3); margin-top: 8px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <h1><img src="/img/icon-180.png" alt="SolarCharge"><span class="t">SolarCharge</span></h1>
+    <nav class="nav" id="nav"><a href="#control" data-tab="control" class="on">Control</a><a href="#energy" data-tab="energy">Energy</a><a href="/sessions" id="nav-car">Sessions</a><a href="#system" data-tab="system">System</a></nav>
+    <span id="runpill" class="pill">Connecting</span>
+    <span class="readind" id="readind" title="Refreshes the inverter, charger and car readings every 10 seconds"><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="bg" cx="10" cy="10" r="7"/><circle class="fg" id="readring" cx="10" cy="10" r="7" pathLength="100"/></svg><span class="t" id="readtxt">Refreshing&hellip;</span></span>
+    <span class="clock" id="clock"></span>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+  </header>
+
+  <div class="tab" id="tab-control">
+  <div class="hero">
+  <section class="scene" aria-label="Live energy flow">
+<svg viewBox="0 0 1144 1190" role="img" aria-labelledby="scenetitle" id="scenesvg">
+<title id="scenetitle">Solar, home, car and grid power right now</title>
+<defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1144" height="1190"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<image href="/img/scene.jpg" x="0" y="0" width="1144" height="1190"/>
+<path id="f-solar" class="flow idle" d="M558 666 L568 674 L578 688 L580 702 L580 773" style="stroke:#ffb347"/>
+<path id="f-house" class="flow idle" d="M594 806 L703 782" style="stroke:#5aa2ff"/>
+<path id="f-grid" class="flow idle" d="M580 828 L580 862 L592 874 L612 880 L712 906 L880 957" style="stroke:#ff5a5a"/>
+<path id="f-car" class="flow idle" d="M566 810 L463 834 L461 715 L418 706 L186 645 L186 676 L187 733 L186 768 L191 793 L205 793 L222 772" style="stroke:#f2f5fa"/>
+<path id="cable" class="cable" d="M187 733 L186 768 L191 793 L205 793 L222 772" filter="url(#glow)"/>
+<line class="lead" x1="250" y1="40" x2="250" y2="780"/>
+<circle class="dot" cx="250" cy="780" r="5"/>
+<line class="lead" x1="640" y1="40" x2="640" y2="370"/>
+<circle class="dot" cx="640" cy="370" r="5"/>
+<line class="lead" x1="858" y1="40" x2="858" y2="730"/>
+<circle class="dot" cx="858" cy="730" r="5"/>
+<line class="lead" x1="800" y1="990" x2="800" y2="932.6"/>
+<circle class="dot" cx="800" cy="932.6" r="5"/>
+<g id="lab-car"><text class="lbl" x="266" y="66">Car</text><text class="val" x="266" y="112" id="s-car">&#160;</text><text class="sub" x="266" y="140" id="s-carsub"></text><text class="sub" x="266" y="168" id="s-carrange"></text></g>
+<g id="lab-solar"><text class="lbl" x="656" y="66">Solar</text><text class="val" x="656" y="112" id="s-pv">&#160;</text></g>
+<g id="lab-home"><text class="lbl" x="874" y="66">Home</text><text class="val" x="874" y="112" id="s-house">&#160;</text><text class="sub" x="874" y="140" id="s-homesub">excluding the car</text></g>
+<g id="lab-grid"><text class="lbl" x="816" y="1026">Grid</text><text class="val" x="816" y="1072" id="s-grid">&#160;</text><text class="sub" x="816" y="1100" id="s-gridsub"></text></g>
+</svg>
+  </section>
+  <section class="grid main">
+    <div class="card modecard">
+      <div class="modebody">
+      <h2>Mode</h2>
+      <div class="reason" id="reason">Loading</div>
+      <div class="modes" id="modes">
+        <button type="button" data-mode="solar">Solar</button>
+        <button type="button" data-mode="minsolar">Min + Solar</button>
+        <button type="button" data-mode="fast">Fast</button>
+      </div>
+      <div class="modehelp" id="modehelp"></div>
+      <div class="avail" id="dial">
+        <span>Surplus solar available for the car</span><b id="meterval">&nbsp;</b>
+      </div>
+      </div>
+    </div>
+    <div class="side">
+    <div class="card limitcard" id="carcard">
+      <h2 id="carcardname">Car</h2>
+      <div class="cbatt">
+        <span class="bicon" aria-hidden="true"><i id="bfill" style="width:0"></i></span>
+        <b id="battpct">&ndash;</b>
+        <svg class="bolt" viewBox="0 0 18 22" aria-hidden="true"><path d="M11 0 L1 13 H8 L6 22 L17 8 H10 Z"/></svg>
+        <span class="crange" id="carrange"></span>
+      </div>
+      <div class="cwhen" id="carwhen">&nbsp;</div>
+      <div class="cline">Charge limit: <b id="limitpct">&ndash;</b> <span id="carstate"></span></div>
+      <div class="cstats" id="carstats">&nbsp;</div>
+      <div class="lslider" id="lslider" role="slider" tabindex="0" aria-label="Charge limit" aria-valuemin="50" aria-valuemax="100" aria-describedby="limitnote">
+        <div class="ltrack"><div class="lsoc" id="lsoc"></div></div>
+        <div class="lthumb" id="lthumb" style="left:80%"></div>
+        <div class="ltip" id="ltip" style="left:80%"></div>
+      </div>
+      <div class="limitnote" id="limitnote"></div>
+    </div>
+    <section class="card sched" id="sched" hidden>
+      <div class="top">
+        <div class="headline">
+          <h2>Full charge</h2>
+          <div class="due" id="sc-due">&nbsp;</div>
+          <div class="meta" id="sc-meta">&nbsp;</div>
+          <div class="why">LFP batteries should reach 100% about once a week so the car can keep its range estimate accurate.
+            Solar forecast: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).</div>
+        </div>
+      </div>
+      <div class="days7" id="sc-days"></div>
+    </section>
+    </div>
+  </section>
+  </div>
+
+  <section class="card wx" id="wx" hidden>
+    <h2>Today</h2>
+    <div class="wxtop">
+      <div class="wxnow">
+        <span id="wx-icon" class="wxbig"></span>
+        <div>
+          <div class="wxtemp" id="wx-temp"></div>
+          <div class="wxcond" id="wx-cond"></div>
+        </div>
+      </div>
+      <div class="wxtoday">
+        <div class="lbl">Forecast</div>
+        <div class="range2"><span class="k">Low</span><span class="lo" id="wx-lo"></span><span class="k">High</span><span class="hi" id="wx-hi"></span></div>
+        <div class="rain" id="wx-rain"></div>
+      </div>
+    </div>
+    <div class="wxhours" id="wx-hours"></div>
+    <div class="wxnote" id="wx-note"></div>
+  </section>
+
+  <section class="card wx" id="wxt" hidden>
+    <h2 id="wxt-title">Tomorrow</h2>
+    <div class="wxtop">
+      <div class="wxnow">
+        <span id="wxt-icon" class="wxbig"></span>
+        <div>
+          <div class="wxtemp" id="wxt-solar"></div>
+          <div class="wxcond" id="wxt-cond"></div>
+        </div>
+      </div>
+      <div class="wxtoday">
+        <div class="lbl">Forecast</div>
+        <div class="range2"><span class="k">Low</span><span class="lo" id="wxt-lo"></span><span class="k">High</span><span class="hi" id="wxt-hi"></span></div>
+        <div class="rain" id="wxt-rain"></div>
+      </div>
+    </div>
+    <div class="wxhours" id="wxt-hours"></div>
+    <div class="wxnote">Hourly from 5am to 8pm: temperature, chance of rain and expected solar. The best solar hours are in green.</div>
+  </section>
+  </div>
+
+  <div class="tab" id="tab-system" hidden>
+  <section class="grid bottom">
+    <div class="card">
+      <h2>Controller</h2>
+      <dl class="kv">
+        <dt>Controller says</dt><dd id="k-on"></dd>
+        <dt>Available (1 min average)</dt><dd id="k-avail"></dd>
+        <dt>Start threshold</dt><dd id="k-start"></dd>
+        <dt>Grid allowance while charging</dt><dd id="k-allow"></dd>
+        <dt>Voltage</dt><dd id="k-volts"></dd>
+        <dt>Car battery</dt><dd id="k-soc"></dd>
+        <dt>Inverter</dt><dd id="k-inv"></dd>
+        <dt>Wall Charger</dt><dd id="k-chg"></dd>
+        <dt>Car commands</dt><dd id="k-tes"></dd>
+        <dt>Commands today</dt><dd id="k-cmd"></dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Recent events</h2>
+      <ul class="events tall" id="events"></ul>
+    </div>
+  </section>
+  </div>
+
+  <div class="tab" id="tab-energy" hidden>
+  <section class="card bill">
+    <div class="billtop">
+      <h2 id="b-title">Bill estimate</h2>
+      <div class="range" id="brange">
+        <button type="button" data-b="0" class="on">This bill</button>
+        <button type="button" data-b="1">Last bill</button>
+      </div>
+    </div>
+    <div class="billgrid">
+      <div>
+        <div class="billhead">
+          <div><div class="billbig" id="b-total">&nbsp;</div><div class="billsub" id="b-period">&nbsp;</div></div>
+          <div class="billproj"><div class="lbl">Projected bill</div><div class="billmid" id="b-proj">&nbsp;</div></div>
+        </div>
+        <div class="billbar" title="How far through the billing period"><div class="fill" id="b-bar"></div></div>
+        <div class="billnote" id="b-note"></div>
+      </div>
+      <table class="billtbl"><tbody id="b-rows"></tbody></table>
+    </div>
+  </section>
+  <section class="grid today">
+    <div class="card stat"><div class="label">Solar today</div><div class="value" id="t-pv"></div></div>
+    <div class="card stat"><div class="label">Exported</div><div class="value" id="t-exp"></div></div>
+    <div class="card stat"><div class="label">Grid</div><div class="value" id="t-imp"></div></div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="charthead">
+      <h2>Usage</h2>
+      <div class="legendrow toggles" id="ulegend" data-chart="u" aria-label="Show or hide lines">
+        <button type="button" data-s="Solar" aria-pressed="true"><span class="swatch" style="background:var(--s-solar)"></span>Solar</button>
+        <button type="button" data-s="House" aria-pressed="true"><span class="swatch" style="background:var(--s-house)"></span>House</button>
+        <button type="button" data-s="Car" aria-pressed="true"><span class="swatch" style="background:var(--s-car)"></span>Car</button>
+        <button type="button" data-s="Grid" aria-pressed="true"><span class="swatch" style="background:var(--e-grid)"></span>Grid</button>
+        <button type="button" data-s="Export" aria-pressed="true"><span class="swatch" style="background:var(--e-export)"></span>Export</button>
+      </div>
+      <div class="range" id="range">
+        <button type="button" data-min="180">3 h</button>
+        <button type="button" data-min="720">12 h</button>
+        <button type="button" data-min="1440" class="on">24 h</button>
+        <button type="button" data-min="4320">3 d</button>
+        <button type="button" data-min="10080">7 d</button>
+        <button type="button" data-min="20160">14 d</button>
+        <button type="button" data-min="43200">30 d</button>
+      </div>
+    </div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="charthead">
+      <h2>Meter</h2>
+      <div class="legendrow toggles" id="elegend" data-chart="e" aria-label="Show or hide lines">
+        <button type="button" data-s="Solar" aria-pressed="true"><span class="swatch" style="background:var(--s-solar)"></span>Solar</button>
+        <button type="button" data-s="Export" aria-pressed="true"><span class="swatch" style="background:var(--e-export)"></span>Export</button>
+        <button type="button" data-s="Grid" aria-pressed="true"><span class="swatch" style="background:var(--e-grid)"></span>Grid</button>
+      </div>
+      <div class="range" id="erange">
+        <button type="button" data-d="bill" class="on">This bill</button>
+        <button type="button" data-d="last">Last bill</button>
+        <button type="button" data-d="14">14 d</button>
+        <button type="button" data-d="30">30 d</button>
+      </div>
+    </div>
+    <div class="chart short" id="echart"><div class="tip" id="etip"></div></div>
+    <div class="chartnote" id="enote"></div>
+  </section>
+
+  </div>
+<nav class="tabbar" id="tabbar" aria-label="Tabs"><a href="#control" data-tab="control" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Control</span></a><a href="#energy" data-tab="energy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Energy</span></a><a href="/sessions" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5H2.4c-.3 0-.5-.2-.5-.5v-1.5c0-.6.4-1.2 1-1.3l4.4-1.1 3.2-2.7c.9-.7 2-1.1 3.1-1.1h.9c1.9 0 3.7.7 5.1 2l2.2 2c.4.4.6.9.6 1.4v2.3c0 .3-.2.5-.5.5h-.9M8.2 16.5h7.6"/><circle cx="6.1" cy="16.5" r="2.1"/><circle cx="17.9" cy="16.5" r="2.1"/><path d="M9.6 11.5h10.6"/></svg><span data-car>Sessions</span></a><a href="#system" data-tab="system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>System</span></a></nav>
+  <footer id="footer"></footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = null, history = [], rangeMin = 1440, busy = false, pendingMode = null, pendingAt = 0;
+
+  var MODE_HELP = {
+    manual: "Hands off. The controller watches and logs but sends nothing to the car.",
+    solar: "Charges only from surplus solar, with a small grid allowance to ride through passing clouds.",
+    minsolar: "Always charges at the minimum rate while plugged in, adding surplus solar on top.",
+    fast: "Charges at full rate now, regardless of solar."
+  };
+
+  try {
+    var saved = localStorage.getItem("sc-theme");
+    if (saved) document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+  $("theme").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("sc-theme", next); } catch (e) {}
+    drawChart();
+  });
+
+  function kw(w) {
+    if (w === null || w === undefined) return "&nbsp;";
+    var a = Math.abs(w);
+    if (a >= 1000) return (a / 1000).toFixed(2) + "<small>kW</small>";
+    return Math.round(a) + "<small>W</small>";
+  }
+  function kwPlain(w) {
+    var a = Math.abs(w);
+    return a >= 1000 ? (a / 1000).toFixed(2) + " kW" : Math.round(a) + " W";
+  }
+  function hm(t) {
+    var d = new Date(t * 1000);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function setText(id, html) { var el = $(id); if (el.innerHTML !== html) el.innerHTML = html; }
+
+
+  function svgkw(w) {
+    if (w === null || w === undefined) return "";
+    var a = Math.abs(w);
+    return a >= 1000 ? (a / 1000).toFixed(1) + "<tspan class='u' dx='6'>kW</tspan>"
+                     : Math.round(a) + "<tspan class='u' dx='6'>W</tspan>";
+  }
+  // each wire: a faint copy underneath so the wire shows, then the pulse's pieces. Lengths are in the picture's units
+  // the pulse's full length is at most 150, and never more than about half the wire, so short wires get a
+  // shorter pulse rather than being lit end to end. Pieces are fractions of it: the glow, ten tail pieces
+  // (drawn bottom to top), then "" the bright head
+  var MAXTAIL = 150;
+  var PARTS = [["g1", 0.2]];
+  for (var k = 10; k >= 1; k--) PARTS.push(["tl" + k, k / 10]);
+  PARTS.push(["", 0.17]);
+  ["f-solar", "f-house", "f-grid", "f-car"].forEach(function (id) {
+    var el = $(id), t = el.cloneNode(false);
+    el.dataset.len = el.getTotalLength().toFixed(1);
+    t.id = id + "-t"; t.setAttribute("class", "flowtrack idle"); t.removeAttribute("filter");
+    el.parentNode.insertBefore(t, el);
+    PARTS.forEach(function (pt) {
+      if (!pt[0]) return;
+      var c = el.cloneNode(false);
+      c.id = id + "-" + pt[0]; c.setAttribute("class", "flowpart " + pt[0].replace(/\d+$/, "") + " idle"); c.removeAttribute("filter");
+      el.parentNode.insertBefore(c, el);
+    });
+  });
+  function flow(id, watts, reverse) {
+    var el = $(id), tr = $(id + "-t"), a = Math.abs(watts || 0), len = +el.dataset.len;
+    var TAIL = Math.min(MAXTAIL, len * 0.5), P = len + TAIL;
+    var on = a >= 30;
+    tr.classList.toggle("idle", !on);
+    // the pulse's speed follows the power, the same on every wire, in a few fixed bands (changing the timing
+    // restarts the pulse, so it only changes between bands)
+    var speed = a < 1500 ? 120 : a < 3500 ? 190 : a < 6000 ? 280 : 400;   // picture units a second
+    var d = (P / speed).toFixed(2) + "s";
+    PARTS.forEach(function (pt) {
+      var c = pt[0] ? $(id + "-" + pt[0]) : el, L = +(pt[1] * TAIL).toFixed(1);
+      c.classList.toggle("idle", !on);
+      if (!on) return;
+      // one dash of this piece's length, with a gap longer than the wire so only one pulse shows at a time.
+      // The pieces line up at the front of the pulse, so the shorter, brighter ones lead and the tail trails
+      c.style.strokeDasharray = L + " " + (P + 10).toFixed(1);
+      // Forward, the front of the pulse runs from the start of the wire (offset L) until the tail has left the
+      // far end (offset L - P). Reverse, the front is the other end of each dash: from the far end (offset -len)
+      // until the tail has left the start (offset TAIL)
+      var fa = reverse ? (-len).toFixed(1) : String(L), fb = reverse ? TAIL.toFixed(1) : (L - P).toFixed(1);
+      if (c.style.getPropertyValue("--a") !== fa) c.style.setProperty("--a", fa);
+      if (c.style.getPropertyValue("--b") !== fb) c.style.setProperty("--b", fb);
+      if (c.style.animationDuration !== d) c.style.animationDuration = d;
+      if (pt[0] && el.style.stroke) c.style.stroke = el.style.stroke;
+    });
+  }
+  function fmtDur(h) {
+    var m = Math.round(h * 60);
+    if (m < 1) return "under 1 min";
+    if (m < 60) return m + " min";
+    return Math.floor(m / 60) + " h " + ("0" + (m % 60)).slice(-2) + " min";
+  }
+  function timeToLimit(s, veh, carW) {
+    if (!veh || !veh.limit || veh.soc === undefined || veh.soc === null) return "";
+    if (veh.soc >= veh.limit) return " &#183; at " + veh.limit + "% limit";
+    var e = limitEta(s, veh, carW);
+    // our own estimate reads "about", so it's clear it isn't the car's figure
+    return e.h === null ? " &#183; to " + veh.limit + "%" : " &#183; <tspan><title>" + e.src + "</title>" + (e.ours ? "about " : "") + fmtDur(e.h) + "</tspan> to " + veh.limit + "%";
+  }
+  function limitEta(s, veh, carW) {
+    var h = null, src = "";
+    // the car's own estimate, if it changed recently (it already reflects the current rate)
+    if (veh.ttf_h !== undefined && veh.ttf_h !== null && veh.ttf_h > 0 && veh.ttf_t && Date.now() / 1000 - veh.ttf_t < 900) {
+      h = veh.ttf_h; src = "The car's own estimate";
+    }
+    // otherwise estimate from the charging rate now, allowing about 10% charging losses
+    if (h === null && carW > 300) {
+      h = (veh.limit - veh.soc) / 100 * (s.tesla.battery_kwh || 60) / (carW * 0.9 / 1000);
+      src = "Estimated from the charging rate now (the car hasn't sent a recent estimate)";
+    }
+    return { h: h, src: src, ours: src.charAt(0) === "E" };
+  }
+  function renderScene(s, inv, ch) {
+    var car = ch.car_w || 0;
+    setText("s-pv", inv.ok ? svgkw(inv.pv) : "n/a");
+    setText("s-house", inv.ok ? svgkw(inv.house) : "n/a");
+    var veh = s.tesla && s.tesla.vehicle, soc = veh && veh.soc !== undefined && veh.soc !== null ? veh.soc : null;
+    setText("s-car", svgkw(car) +
+      (ch.charging ? "<tspan class='u up' dx='10'>&#9650;</tspan>" : "") +
+      (soc !== null ? "<tspan class='u soc' dx='" + (ch.charging ? 4 : 12) + "'>" + soc + "%</tspan>" : ""));
+    setText("s-carsub", !ch.configured ? "Charger not set up" : !ch.ok ? "No charger data"
+      : !ch.plugged ? (veh && veh.home === false ? "Away from home" : "Not plugged in") : ch.charging ? ch.amps.toFixed(0) + " A" + timeToLimit(s, veh, car)
+      : (veh && veh.limit && soc !== null && soc >= veh.limit) ? "Charged to " + veh.limit + "% limit" : "Plugged in, not charging");
+    setText("s-carrange", veh && veh.range_km !== undefined && veh.range_km !== null ? veh.range_km + " km range" : "");
+    if (inv.ok) {
+      setText("s-grid", svgkw(inv.grid));
+      setText("s-gridsub", inv.grid < -30 ? "Exporting" : inv.grid > 30 ? "Importing" : "");
+    }
+    flow("f-solar", inv.ok ? inv.pv : 0);
+    flow("f-house", inv.ok ? inv.house : 0);
+    flow("f-car", car);
+    flow("f-grid", inv.ok ? inv.grid : 0, inv.ok && inv.grid > 0);
+    // red while drawing from the grid, green while exporting
+    ["", "-t"].concat(PARTS.map(function (pt) { return pt[0] ? "-" + pt[0] : null; }).filter(Boolean)).forEach(function (x) {
+      $("f-grid" + x).style.stroke = inv.ok && inv.grid > 0 ? "#ff5a5a" : "#3ad38a";
+    });
+    $("cable").classList.toggle("on", !!ch.charging);
+  }
+
+  // the clock follows the Pi's time, checked every second so the minute turns over on time; the data refreshes every 10 seconds
+  var clockBase = null;
+  function tickClock() {
+    if (!clockBase) return;
+    var t = clockBase[0] + (Date.now() / 1000 - clockBase[1]);
+    // on a phone, just the time, so the header fits on one line
+    var narrow = window.matchMedia && window.matchMedia("(max-width: 600px)").matches;
+    $("clock").textContent = new Date(t * 1000).toLocaleString([], narrow ? { hour: "numeric", minute: "2-digit" } : { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function render(s) {
+    state = s;
+    var pill = $("runpill");
+    var age = Date.now() / 1000 - (s.simulated ? Date.now() / 1000 : s.time);
+    if (s.simulated) { pill.className = "pill sim"; pill.textContent = "Simulation"; }
+    else if (age > 60) { pill.className = "pill stale"; pill.textContent = "No update for " + Math.round(age / 60) + " min"; }
+    else if (s.dry_run) { pill.className = "pill dry"; pill.textContent = "Dry run, no commands sent"; }
+    else { pill.className = "pill live"; pill.textContent = "Live"; }
+    clockBase = [s.time, Date.now() / 1000];
+    tickClock();
+
+    var inv = s.inverter, ch = s.charger, c = s.control, t = s.today;
+    renderScene(s, inv, ch);
+
+    setText("reason", esc(s.reason));
+    if (pendingMode && (s.mode === pendingMode || Date.now() - pendingAt > 8000)) pendingMode = null;
+    showMode(pendingMode || s.mode);
+    showLimit(s);
+
+    var maxW = c.max_amps * ch.volts;
+    var avail = Math.max(0, c.avg_avail);
+    $("meterval").classList.toggle("enough", avail >= c.start_w);
+    setText("meterval", kwPlain(avail));
+    $("dial").title = "Solar available for the car: " + kwPlain(avail).replace("&nbsp;", " ") + ". Charging can start at " +
+      kwPlain(c.start_w).replace("&nbsp;", " ") + " (shown in green), up to " + kwPlain(maxW).replace("&nbsp;", " ") + " at full amps.";
+
+    setText("k-on", c.on ? "Charging at " + c.amps + " A" + (s.dry_run ? " <span class='muted'>(virtual)</span>" : "") : "Not charging");
+    setText("k-avail", (c.avg_avail < 0 ? "&minus;" : "") + kwPlain(c.avg_avail));
+    setText("k-start", kwPlain(c.start_w) + " for 3 min");
+    setText("k-allow", c.allowance + " W");
+    setText("k-volts", ch.volts.toFixed(0) + " V");
+    var v = s.tesla.vehicle;
+    setText("k-soc", v && v.soc !== null && v.soc !== undefined ? v.soc + "%" + (v.limit ? " <span class='muted'>of " + v.limit + "% limit, " + hm(v.t) + "</span>" : " <span class='muted'>" + hm(v.t) + "</span>") : "<span class='muted'>waiting for the car</span>");
+    setText("k-inv", inv.ok ? "<span class='ok'>OK</span>" : "<span class='bad'>No data</span>");
+    setText("k-chg", !ch.configured ? "<span class='warn'>Not set up</span>" : ch.ok ? "<span class='ok'>OK</span>" : "<span class='bad'>No data</span>");
+    var cc = s.tesla.control;
+    if (cc && cc.ble) {
+      var lastOk = cc.ble_last_ok ? " <span class='muted'>(last ok " + hm(cc.ble_last_ok) + ")</span>" : "";
+      setText("k-tes", cc.path === "teslemetry" ? "<span class='warn'>Teslemetry backup</span>" + lastOk
+        : cc.ble_fail > 0 && !cc.ble_ok ? "<span class='bad'>Bluetooth failing</span>"
+        : "<span class='ok'>Bluetooth</span>" + lastOk);
+    } else {
+      setText("k-tes", s.tesla.credits_out ? "<span class='bad'>Teslemetry, out of credits</span>" : s.tesla.configured ? "<span class='ok'>Teslemetry</span>" : "<span class='warn'>Not set up</span>");
+    }
+    setText("k-cmd", t.commands + (s.dry_run ? " <span class='muted'>(would have sent)</span>" : ""));
+
+    setText("t-pv", t.pv_kwh.toFixed(1) + "<small>kWh</small>");
+    setText("t-exp", t.export_kwh.toFixed(1) + "<small>kWh</small>");
+    setText("t-imp", t.import_kwh.toFixed(1) + "<small>kWh</small>");
+
+    var ev = s.events.map(function (e) { return "<li><time>" + hm(e.t) + "</time><span>" + esc(e.msg) + "</span></li>"; }).join("");
+    setText("events", ev || "<li><span></span><span class='muted'>Nothing yet</span></li>");
+    $("footer").textContent = "SolarCharge " + s.version + ". Updates every 10 seconds.";
+  }
+
+  function poll() {
+    fetch("/api/status", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (s) {
+        if (s && s.time) { render(s); if (s.car_name) $("nav-car").textContent = s.car_name; }
+        $("readind").classList.remove("err"); $("readtxt").textContent = "Refreshing\u2026";
+      })
+      .catch(function () {
+        var p = $("runpill"); p.className = "pill stale"; p.textContent = "Cannot reach the Pi";
+        $("readind").classList.add("err"); $("readtxt").textContent = "No reply";
+      });
+  }
+  // every 10 seconds: read, and start the ring filling again towards the next read
+  function tick() {
+    var r = $("readring");
+    r.classList.remove("run"); void r.getBoundingClientRect(); r.classList.add("run");
+    poll();
+  }
+  function pollHistory() {
+    fetch("/api/history?minutes=4320", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (h) { history = h || []; loadLong(); drawChart(); }).catch(function () {});
+  }
+  function pollDays() {
+    fetch("/api/days", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      daysData = d; drawEnergy();
+    }).catch(function () {});
+  }
+  // ---- tabs (Control, Energy, System) kept in the address so a refresh stays put
+  var TABS = ["control", "system", "energy"], OLD = { status: "control", dashboard: "control", meter: "energy" };
+  function showTab() {
+    var t = location.hash.slice(1);
+    t = OLD[t] || t;                              // old bookmarks still land on the right tab
+    if (TABS.indexOf(t) < 0) t = "control";
+    TABS.forEach(function (n) { $("tab-" + n).hidden = n !== t; });
+    Array.prototype.forEach.call(document.querySelectorAll("#nav a[data-tab], #tabbar a[data-tab]"), function (a) {
+      a.classList.toggle("on", a.getAttribute("data-tab") === t);
+    });
+    if (t === "energy") { drawChart(); drawEnergy(); pollBill(); pollDays(); }
+  }
+  window.addEventListener("hashchange", function () { showTab(); window.scrollTo(0, 0); });
+
+  // ---- daily energy: solar made, exported and taken from the grid, per day
+  var eRange = "bill", daysData = null, lastBill = null, prevBill = null;
+  // which lines are switched off on each chart, remembered in this browser
+  var hidden = { u: {}, e: {} };
+  try { var hs = JSON.parse(localStorage.getItem("sc_hidden") || "null"); if (hs && hs.u && hs.e) hidden = hs; } catch (e) {}
+  function syncLegends() {
+    ["u", "e"].forEach(function (c) {
+      Array.prototype.forEach.call($(c === "u" ? "ulegend" : "elegend").querySelectorAll("button"), function (b) {
+        b.setAttribute("aria-pressed", hidden[c][b.getAttribute("data-s")] ? "false" : "true");
+      });
+    });
+  }
+  ["ulegend", "elegend"].forEach(function (id) {
+    $(id).addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      var c = $(id).getAttribute("data-chart"), n = b.getAttribute("data-s");
+      if (hidden[c][n]) delete hidden[c][n]; else hidden[c][n] = 1;
+      try { localStorage.setItem("sc_hidden", JSON.stringify(hidden)); } catch (e) {}
+      syncLegends();
+      if (c === "u") drawChart(); else drawEnergy();
+    });
+  });
+  syncLegends();
+  var ESER = [
+    { key: "pv_wh", name: "Solar", color: "--s-solar" },
+    { key: "export_wh", name: "Export", color: "--e-export" },
+    { key: "import_wh", name: "Grid", color: "--e-grid" }
+  ];
+  function isoDay(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function drawEnergy() {
+    var ESV = ESER.filter(function (x) { return !hidden.e[x.name]; });
+    var box = $("echart"), tip = $("etip");
+    if (!box.clientWidth || !daysData) return;
+    var old = box.querySelector("svg"); if (old) old.remove();
+    var oldE = box.querySelector(".empty"); if (oldE) oldE.remove();
+    var today = new Date(), start = new Date();
+    if (eRange === "bill") {
+      if (!lastBill) return;
+      start = new Date(lastBill.start + "T12:00:00");
+    } else if (eRange === "last") {
+      if (!prevBill) return;
+      start = new Date(prevBill.start + "T12:00:00"); today = new Date(prevBill.end + "T12:00:00");
+    } else start.setDate(today.getDate() - parseInt(eRange, 10) + 1);
+    var keys = [];
+    for (var d = new Date(start.getTime()); isoDay(d) <= isoDay(today); d.setDate(d.getDate() + 1)) keys.push(isoDay(d));
+    var have = keys.filter(function (k) { return daysData[k]; });
+    if (!have.length) {
+      var e = document.createElement("div"); e.className = "empty"; e.textContent = "No daily totals for this period yet";
+      box.appendChild(e); $("enote").textContent = ""; return;
+    }
+    var W = box.clientWidth, H = box.clientHeight, ml = 46, mr = 8, mt = 10, mb = 26, iw = W - ml - mr, ih = H - mt - mb;
+    var ymax = 0;
+    have.forEach(function (k) { ESV.forEach(function (s) { ymax = Math.max(ymax, (daysData[k][s.key] || 0) / 1000); }); });
+    var steps = [1, 2, 5, 10, 20, 25, 50, 100], raw = ymax / 4, st = 100;
+    for (var i = 0; i < steps.length; i++) if (steps[i] >= raw) { st = steps[i]; break; }
+    ymax = Math.max(st * 4, 4);
+    var gw = iw / keys.length;
+    var y = function (v) { return mt + ih - v / ymax * ih; };
+    var html = "<g class='axis'>";
+    for (i = 0; i <= 4; i++) {
+      var v = ymax * i / 4, yy = y(v);
+      html += "<line class='gridline' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + yy + "' y2='" + yy + "'/>";
+      html += "<text x='" + (ml - 8) + "' y='" + (yy + 4) + "' text-anchor='end'>" + v + " kWh</text>";
+    }
+    var every = Math.max(1, Math.ceil(keys.length / Math.max(1, Math.floor(iw / 52))));
+    keys.forEach(function (k, n) {
+      if (n % every) return;
+      html += "<text x='" + (ml + gw * (n + 0.5)) + "' y='" + (H - 6) + "' text-anchor='middle'>" +
+        new Date(k + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" }) + "</text>";
+    });
+    html += "</g>";
+    var xd = function (n) { return ml + gw * (n + 0.5); };
+    ESV.forEach(function (s) {
+      var line = "", area = "", seg = [];
+      var flush = function () {
+        if (!seg.length) return;
+        var pts = seg.map(function (n) { return xd(n).toFixed(1) + "," + y((daysData[keys[n]][s.key] || 0) / 1000).toFixed(1); });
+        if (seg.length === 1) pts.push((xd(seg[0]) + 0.1).toFixed(1) + "," + y((daysData[keys[seg[0]]][s.key] || 0) / 1000).toFixed(1));
+        line += "M" + pts.join("L");
+        area += "M" + xd(seg[0]).toFixed(1) + "," + y(0) + "L" + pts.join("L") + "L" + xd(seg[seg.length - 1]).toFixed(1) + "," + y(0) + "Z";
+        seg = [];
+      };
+      keys.forEach(function (k, n) { if (daysData[k]) seg.push(n); else flush(); });
+      flush();
+      html += "<path class='earea' d='" + area + "' style='fill:var(" + s.color + ")'/>";
+      html += "<path class='line' d='" + line + "' style='stroke:var(" + s.color + ")'/>";
+    });
+    html += "<line class='cross' id='ecross' y1='" + mt + "' y2='" + (mt + ih) + "' style='display:none'/>";
+    ESV.forEach(function (s, j) { html += "<circle class='dot' id='edot" + j + "' r='4' style='fill:var(" + s.color + ");display:none'/>"; });
+    var NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Solar, exported and grid energy per day");
+    svg.innerHTML = html;
+    box.insertBefore(svg, tip);
+    var cross = svg.querySelector("#ecross");
+    function show(ev) {
+      var r = svg.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      var n = Math.max(0, Math.min(keys.length - 1, Math.round((cx - ml) / gw - 0.5)));
+      var k = keys[n], row = daysData[k], px = xd(n);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.style.display = "";
+      ESV.forEach(function (s, j) {
+        var c = svg.querySelector("#edot" + j);
+        if (row) { c.setAttribute("cx", px); c.setAttribute("cy", y((row[s.key] || 0) / 1000)); c.style.display = ""; } else c.style.display = "none";
+      });
+      tip.innerHTML = "<div class='t'>" + new Date(k + "T12:00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + "</div>" +
+        (row ? ESV.map(function (s) {
+          return "<div class='r'><span class='swatch' style='background:var(" + s.color + ")'></span>" + s.name + "<b>" + ((row[s.key] || 0) / 1000).toFixed(1) + " kWh</b></div>";
+        }).join("")
+          : "<div class='muted'>No data</div>");
+      tip.style.display = "block";
+      var tx = px + 14; if (tx + tip.offsetWidth > W) tx = px - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, tx) + "px"; tip.style.top = (mt + 4) + "px";
+    }
+    function hide() {
+      tip.style.display = "none"; cross.style.display = "none";
+      ESV.forEach(function (s, j) { svg.querySelector("#edot" + j).style.display = "none"; });
+    }
+    svg.addEventListener("mousemove", show);
+    svg.addEventListener("touchstart", show, { passive: true });
+    svg.addEventListener("touchmove", show, { passive: true });
+    svg.addEventListener("mouseleave", hide);
+    svg.addEventListener("touchend", hide);
+    var tot = function (key) { return have.reduce(function (a, k) { return a + (daysData[k][key] || 0); }, 0) / 1000; };
+    var pv = tot("pv_wh"), ex = tot("export_wh"), im = tot("import_wh");
+    $("enote").textContent = "Over these days: " + pv.toFixed(0) + " kWh of solar, " + ex.toFixed(0) + " kWh exported, " +
+      im.toFixed(0) + " kWh from the grid" + (pv > 0 ? ". " + Math.round(100 * (pv - ex) / pv) + "% of the solar was used at home." : ".");
+  }
+  $("erange").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    eRange = b.getAttribute("data-d");
+    Array.prototype.forEach.call($("erange").querySelectorAll("button"), function (x) { x.classList.toggle("on", x === b); });
+    drawEnergy();
+  });
+
+  function money(v) { return (v < 0 ? "&minus;$" : "$") + Math.abs(v).toFixed(2); }
+  function shortDate(k) { return new Date(k + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" }); }
+  var billView = 0;   // 0 the bill now running, 1 the last one
+  function showBill(b, prev) {
+    $("b-title").textContent = prev ? "Last bill estimate" : "Bill estimate";
+    setText("b-total", money(b.total) + (prev ? "" : " <small style='font-size:14px;font-weight:500;color:var(--text-2)'>so far</small>"));
+    setText("b-period", shortDate(b.start) + " to " + shortDate(b.end) + (prev ? ", " + b.days_total + " days" : ", day " + b.days_elapsed + " of " + b.days_total));
+    $("b-proj").parentNode.style.visibility = prev ? "hidden" : "";
+    setText("b-proj", b.projected == null ? "&nbsp;" : "about " + money(b.projected));
+    $("b-bar").style.width = Math.min(100, 100 * b.days_elapsed / b.days_total) + "%";
+    var c = function (p) { return p >= 1 ? "$" + p.toFixed(2) : (p * 100).toFixed(p * 100 % 1 ? 2 : 0) + "c"; };
+    var rows = [
+      ["Grid usage<small>" + b.import_kwh.toFixed(1) + " kWh at " + c(b.import_price) + "</small>", money(b.usage)],
+      ["Supply charge<small>" + b.days_elapsed + " days at " + c(b.supply_price) + " a day</small>",
+        b.supply_price ? money(b.supply) : "<span class='muted'>not set</span>"],
+      ["Solar feed in<small>" + b.export_kwh.toFixed(1) + " kWh at " + c(b.feed_in_price) + "</small>", "<span class='cr'>" + money(-b.credit) + "</span>"]
+    ];
+    var html = rows.map(function (r) { return "<tr><td class='k'>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") +
+      "<tr class='tot'><td>" + (prev ? "Estimated total" : "Estimated so far") + "</td><td>" + money(b.total) + "</td></tr>";
+    setText("b-rows", html);
+    var notes = [];
+    if (b.car_grid_kwh > 0.05) notes.push("Car charging from the grid " + (prev ? "that" : "this") + " period: " + b.car_grid_kwh.toFixed(1) + " kWh, " + money(b.car_grid_cost) + ".");
+    if (b.first_data && b.first_data > b.start) notes.push("SolarCharge's records start " + shortDate(b.first_data) + ", so earlier days aren't counted.");
+    if (!b.first_data) notes.push("No readings for this period.");
+    if (!b.supply_price) notes.push("Add your daily supply charge as supply_c_per_day under [tariff] in config.ini.");
+    notes.push("An estimate from the inverter's meter readings, before any discounts or fees on the actual bill.");
+    setText("b-note", notes.join(" "));
+  }
+  function pollBill() {
+    Promise.all([
+      fetch("/api/bill", { cache: "no-store" }).then(function (r) { return r.json(); }),
+      fetch("/api/bill?prev=1", { cache: "no-store" }).then(function (r) { return r.json(); })
+    ]).then(function (res) {
+      lastBill = res[0]; prevBill = res[1]; drawEnergy();
+      showBill(billView ? prevBill : lastBill, billView === 1);
+    }).catch(function () {});
+  }
+  $("brange").addEventListener("click", function (e) {
+    var bt = e.target.closest("button"); if (!bt) return;
+    billView = +bt.getAttribute("data-b");
+    Array.prototype.forEach.call($("brange").querySelectorAll("button"), function (x) { x.classList.toggle("on", x === bt); });
+    if (lastBill) showBill(billView ? prevBill : lastBill, billView === 1);
+  });
+
+  // ---- Car card: battery, time to limit, charge details, and the charge limit slider
+  var limitSent = null, limitPrevT = null;   // limitPrevT: the result showing when the change was sent
+  var limitDraft = null;                     // where the thumb is while dragging
+  function carLimit(s) { var v = s && s.tesla && s.tesla.vehicle; return v && v.limit ? Math.round(v.limit) : null; }
+  function showLimit(s) {
+    var v = s && s.tesla && s.tesla.vehicle, ch = (s && s.charger) || {}, c = (s && s.control) || {};
+    var cur = carLimit(s), st = s && s.limit_status, note = "", bad = false;
+    if (st && limitSent !== null && st.target === limitSent && st.t !== limitPrevT) {
+      if (st.state === "ok") { cur = st.target; limitSent = null; }
+      else if (st.state !== "sending") { note = "Couldn't set it: " + (st.msg || "the car didn't respond"); bad = true; limitSent = null; }
+    } else if (cur === null) note = "The charge limit shows here once the car has reported it";
+    if (limitSent !== null) note = "Setting " + limitSent + "%…";
+    var soc = v && v.soc !== undefined && v.soc !== null ? Math.round(v.soc) : null;
+    var charging = !!(ch.ok && ch.charging);
+    if (s && s.car_name) $("carcardname").textContent = s.car_name;
+    $("carcard").classList.toggle("charging", charging);
+    $("battpct").textContent = soc !== null ? soc + "%" : "–";
+    $("bfill").style.width = (soc || 0) + "%";
+    $("carrange").textContent = v && v.range_km !== undefined && v.range_km !== null ? v.range_km + " km" : "";
+    // the line under the battery: time to the limit, or what's happening
+    var when = "", whenTitle = "";
+    if (!ch.configured) when = "Charger not set up";
+    else if (!ch.ok) when = "No charger data";
+    else if (!ch.plugged) when = v && v.home === false ? "Away from home" : "Not plugged in";
+    else if (charging && cur !== null && soc !== null && soc < cur) {
+      var e = limitEta(s, v, ch.car_w || 0);
+      when = e.h === null ? "Charging to " + cur + "%" : (e.ours ? "About " : "") + fmtDur(e.h) + " remaining to charge limit";
+      whenTitle = e.src || "";
+    } else if (cur !== null && soc !== null && soc >= cur) when = "Charged to the limit";
+    else when = "Plugged in, waiting for solar";
+    $("carwhen").textContent = when;
+    $("carwhen").title = whenTitle;
+    $("limitpct").textContent = cur !== null ? cur + "%" : "–";
+    $("carstate").textContent = !ch.ok || !ch.plugged ? "" : charging ? "· Charging" : soc !== null && cur !== null && soc >= cur ? "· Complete" : "· Paused";
+    // the details: power, energy added this session, amps actual/set, voltage
+    var bits = [];
+    if (charging) bits.push(((ch.car_w || 0) / 1000).toFixed(1) + " kW");
+    if (ch.plugged && ch.session_kwh) bits.push("+" + ch.session_kwh.toFixed(1) + " kWh");
+    if (charging) bits.push(Math.round(ch.amps || 0) + "/" + (c.amps || c.max_amps || "?") + " A");
+    if (charging && ch.volts) bits.push(Math.round(ch.volts) + " V");
+    $("carstats").innerHTML = bits.length ? bits.join(" &#183; ") : "&nbsp;";
+    // the slider
+    var shown = limitDraft !== null ? limitDraft : limitSent !== null ? limitSent : cur !== null ? cur : 80;
+    $("lsoc").style.width = (soc || 0) + "%";
+    $("lthumb").style.left = shown + "%";
+    $("ltip").style.left = shown + "%";
+    $("ltip").textContent = shown + "%";
+    $("lslider").setAttribute("aria-valuenow", shown);
+    $("lslider").setAttribute("aria-valuetext", shown + "% charge limit" + (soc !== null ? ", battery at " + soc + "%" : ""));
+    $("lslider").classList.toggle("sending", limitSent !== null);
+    $("limitnote").textContent = note;
+    $("limitnote").classList.toggle("bad", bad);
+  }
+  function sendLimit(p) {
+    if (p === null || limitSent !== null || p === carLimit(state)) { showLimit(state); return; }
+    limitSent = p; limitPrevT = state && state.limit_status ? state.limit_status.t : null; showLimit(state);
+    fetch("/api/limit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ percent: p }) })
+      .then(function (r) { if (!r.ok) throw new Error("rejected"); [1000, 4000, 10000, 30000].forEach(function (ms) { setTimeout(poll, ms); }); })
+      .catch(function () { limitSent = null; showLimit(state); $("limitnote").textContent = "Couldn't reach the Pi to change the limit."; $("limitnote").classList.add("bad"); });
+  }
+  (function () {
+    var sl = $("lslider"), keyTimer = null;
+    function pct(ev) {
+      var r = sl.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100;
+      return Math.max(50, Math.min(100, Math.round(x / 5) * 5));   // 50 to 100% in 5% steps
+    }
+    sl.addEventListener("pointerdown", function (ev) {
+      if (limitSent !== null) return;
+      sl.setPointerCapture(ev.pointerId); sl.classList.add("drag");
+      limitDraft = pct(ev); showLimit(state);
+    });
+    sl.addEventListener("pointermove", function (ev) {
+      if (limitDraft === null || !sl.classList.contains("drag")) return;
+      var p = pct(ev); if (p !== limitDraft) { limitDraft = p; showLimit(state); }
+    });
+    function end() {
+      if (limitDraft === null) return;
+      var p = limitDraft; limitDraft = null; sl.classList.remove("drag"); sendLimit(p);
+    }
+    sl.addEventListener("pointerup", end);
+    sl.addEventListener("pointercancel", function () { limitDraft = null; sl.classList.remove("drag"); showLimit(state); });
+    sl.addEventListener("keydown", function (ev) {
+      var d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[ev.key];
+      if (!d || limitSent !== null) return;
+      ev.preventDefault();
+      var base = limitDraft !== null ? limitDraft : (carLimit(state) || 80);
+      limitDraft = Math.max(50, Math.min(100, Math.round((base + d) / 5) * 5)); sl.classList.add("drag"); showLimit(state);
+      clearTimeout(keyTimer); keyTimer = setTimeout(end, 900);   // send once the keys settle
+    });
+  })();
+
+  function showMode(mode) {
+    var btns = $("modes").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-mode") === mode);
+    setText("modehelp", esc(MODE_HELP[mode] || ""));
+  }
+
+  $("modes").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b || busy) return;
+    var mode = b.getAttribute("data-mode");
+    if (mode === (pendingMode || (state && state.mode))) return;
+    var before = pendingMode || (state && state.mode);
+    pendingMode = mode; pendingAt = Date.now();
+    showMode(mode);
+    busy = true;
+    fetch("/api/mode", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: mode }) })
+      .then(function (r) { if (!r.ok) throw new Error("rejected"); setTimeout(poll, 300); setTimeout(poll, 1500); })
+      .catch(function () { pendingMode = null; showMode(before); alert("Couldn't reach the Pi to change the mode."); })
+      .finally(function () { busy = false; });
+  });
+
+  $("range").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    rangeMin = parseInt(b.getAttribute("data-min"), 10);
+    var all = $("range").querySelectorAll("button");
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === b);
+    loadLong();
+    drawChart();
+  });
+
+  // ---- chart. Up to 3 days comes from the minute history polled every minute; longer
+  // ranges are fetched on demand from the archive, averaged into about 1200 points
+  var LONG_POINTS = 1200, longHist = {};
+  function isLong() { return rangeMin > 4320; }
+  function loadLong(force) {
+    if (!isLong()) return;
+    var m = rangeMin, c = longHist[m];
+    if (c && !force && Date.now() - c.t < 600000) return;
+    fetch("/api/history?minutes=" + m + "&points=" + LONG_POINTS, { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (h) { longHist[m] = { t: Date.now(), rows: h || [] }; if (rangeMin === m) drawChart(); }).catch(function () {});
+  }
+  function when(t, withDate) {
+    return withDate ? new Date(t * 1000).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + hm(t) : hm(t);
+  }
+  var SERIES = [
+    { key: 1, name: "Solar", color: "--s-solar", area: true },
+    { key: 2, name: "House", color: "--s-house" },
+    { key: 3, name: "Car", color: "--s-car" },
+    { key: 4, name: "Grid", color: "--e-grid" },
+    { key: 5, name: "Export", color: "--e-export" }
+  ];
+  function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function niceMax(v) {
+    if (v <= 0) return 1000;
+    var steps = [500, 1000, 2000, 2500, 5000, 10000, 20000];
+    var raw = v / 4;
+    for (var i = 0; i < steps.length; i++) if (steps[i] >= raw) return steps[i] * 4;
+    return Math.ceil(v / 1000) * 1000;
+  }
+
+  function drawChart() {
+    var SER = SERIES.filter(function (x) { return !hidden.u[x.name]; });
+    var box = $("chart"), tip = $("tip");
+    if (!box.clientWidth) return;   // not on this view
+    var old = box.querySelector("svg"); if (old) old.remove();
+    var oldEmpty = box.querySelector(".empty"); if (oldEmpty) oldEmpty.remove();
+    var now = state ? state.time : Date.now() / 1000;
+    var from = now - rangeMin * 60;
+    var src = isLong() ? (longHist[rangeMin] ? longHist[rangeMin].rows : null) : history;
+    // rows hold the grid as one signed figure (+ from the grid, - exported): split it into Grid and Export
+    var pts = (src || []).filter(function (p) { return p[0] >= from; }).map(function (p) {
+      var g = p[4] || 0;
+      return [p[0], p[1], p[2], p[3], Math.max(0, g), Math.max(0, -g)];
+    });
+    if (pts.length < 2) {
+      var e = document.createElement("div"); e.className = "empty";
+      e.textContent = src === null ? "Loading" : "The chart fills in as minutes of data are collected";
+      box.appendChild(e); return;
+    }
+    var W = box.clientWidth, H = box.clientHeight, ml = 46, mr = 44, mt = 10, mb = 26;
+    var iw = W - ml - mr, ih = H - mt - mb;
+    var ymax = 0;
+    pts.forEach(function (p) { SER.forEach(function (x) { ymax = Math.max(ymax, p[x.key]); }); });
+    ymax = niceMax(ymax);
+    var x = function (t) { return ml + (t - from) / (now - from) * iw; };
+    var y = function (v) { return mt + ih - Math.max(0, v) / ymax * ih; };
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Solar, house, car, grid and export power over the last " + (rangeMin / 60) + " hours");
+    var html = "<g class='axis'>";
+    for (var i = 0; i <= 4; i++) {
+      var v = ymax * i / 4, yy = y(v);
+      html += "<line class='gridline' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + yy + "' y2='" + yy + "'/>";
+      html += "<text x='" + (ml - 8) + "' y='" + (yy + 4) + "' text-anchor='end'>" + (v >= 1000 ? (v / 1000) + " kW" : v + " W") + "</text>";
+    }
+    var span = now - from, stepH = span <= 3 * 3600 ? 0.5 : span <= 12 * 3600 ? 2 : span <= 86400 ? 3 :
+      span <= 3 * 86400 ? 12 : span <= 7 * 86400 ? 24 : span <= 14 * 86400 ? 48 : 120;
+    if (iw < 420) stepH *= 2;
+    var step = stepH * 3600;
+    var first = Math.ceil(from / step) * step;
+    var tz = new Date().getTimezoneOffset() * 60;
+    first = Math.ceil((from - tz) / step) * step + tz;
+    for (var t = first; t <= now; t += step) {
+      var d = new Date(t * 1000);
+      var lbl = span > 3 * 86400 ? d.toLocaleDateString([], { day: "numeric", month: "short" }) :
+        span > 86400 && d.getHours() === 0 ? d.toLocaleDateString([], { weekday: "short", day: "numeric" }) : hm(t);
+      html += "<text x='" + x(t) + "' y='" + (H - 6) + "' text-anchor='middle'>" + lbl + "</text>";
+    }
+    html += "</g>";
+    // a gap is anything over three times the usual spacing between points (at least 3 minutes)
+    var diffs = [];
+    for (var g = 1; g < pts.length; g++) diffs.push(pts[g][0] - pts[g - 1][0]);
+    diffs.sort(function (a, b) { return a - b; });
+    var gapLimit = Math.max(180, 3 * (diffs[Math.floor(diffs.length / 2)] || 60));
+    SER.forEach(function (s) {
+      var d = "", area = "", seg = [];
+      var flush = function () {
+        if (seg.length < 1) return;
+        d += "M" + seg.map(function (q) { return x(q[0]).toFixed(1) + "," + y(q[s.key]).toFixed(1); }).join("L");
+        if (s.area) {
+          area += "M" + x(seg[0][0]).toFixed(1) + "," + y(0) + "L" + seg.map(function (q) { return x(q[0]).toFixed(1) + "," + y(q[s.key]).toFixed(1); }).join("L") + "L" + x(seg[seg.length - 1][0]).toFixed(1) + "," + y(0) + "Z";
+        }
+        seg = [];
+      };
+      for (var i = 0; i < pts.length; i++) {
+        if (i > 0 && pts[i][0] - pts[i - 1][0] > gapLimit) flush();
+        seg.push(pts[i]);
+      }
+      flush();
+      if (s.area) html += "<path class='solararea' d='" + area + "' style='fill:var(" + s.color + ")'/>";
+      html += "<path class='line' d='" + d + "' style='stroke:var(" + s.color + ")'/>";
+    });
+    // direct labels at the right edge, nudged apart
+    var last = pts[pts.length - 1], labels = SER.map(function (s) { return { s: s, y: y(last[s.key]) }; });
+    labels.sort(function (a, b) { return a.y - b.y; });
+    for (var j = 1; j < labels.length; j++) if (labels[j].y - labels[j - 1].y < 13) labels[j].y = labels[j - 1].y + 13;
+    // keep the stack inside the chart: if it runs off the bottom, push it back up
+    var lim = mt + ih;
+    for (var j2 = labels.length - 1; j2 >= 0; j2--) { if (labels[j2].y > lim) labels[j2].y = lim; lim = labels[j2].y - 13; }
+    labels.forEach(function (l) {
+      html += "<text class='dlabel' x='" + (W - mr + 6) + "' y='" + (l.y + 4) + "'>" + l.s.name + "</text>";
+    });
+    html += "<line class='cross' id='cross' y1='" + mt + "' y2='" + (mt + ih) + "' style='display:none'/>";
+    SER.forEach(function (s, k) { html += "<circle class='dot' id='dot" + k + "' r='4' style='fill:var(" + s.color + ");display:none'/>"; });
+    html += "<rect id='hit' x='" + ml + "' y='" + mt + "' width='" + iw + "' height='" + ih + "' fill='transparent'/>";
+    svg.innerHTML = html;
+    box.insertBefore(svg, tip);
+
+    var hit = svg.querySelector("#hit"), cross = svg.querySelector("#cross");
+    function move(ev) {
+      var r = svg.getBoundingClientRect();
+      var cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+      var t = from + (cx - ml) / iw * (now - from);
+      var best = 0, bd = Infinity;
+      for (var i = 0; i < pts.length; i++) { var dd = Math.abs(pts[i][0] - t); if (dd < bd) { bd = dd; best = i; } }
+      var p = pts[best], px = x(p[0]);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.style.display = "";
+      SER.forEach(function (s, k) {
+        var c = svg.querySelector("#dot" + k);
+        c.setAttribute("cx", px); c.setAttribute("cy", y(p[s.key])); c.style.display = "";
+      });
+      tip.innerHTML = "<div class='t'>" + when(p[0], span > 86400) + (isLong() ? " <span class='muted'>(average)</span>" : "") + "</div>" + SER.map(function (s) {
+        return "<div class='r'><span class='swatch' style='background:var(" + s.color + ")'></span>" + s.name + "<b>" + kwPlain(p[s.key]) + "</b></div>";
+      }).join("");
+      tip.style.display = "block";
+      var tx = px + 14; if (tx + tip.offsetWidth > W) tx = px - tip.offsetWidth - 14;
+      tip.style.left = tx + "px"; tip.style.top = (mt + 4) + "px";
+    }
+    function leave() {
+      tip.style.display = "none"; cross.style.display = "none";
+      SER.forEach(function (s, k) { svg.querySelector("#dot" + k).style.display = "none"; });
+    }
+    hit.addEventListener("mousemove", move);
+    hit.addEventListener("touchstart", move, { passive: true });
+    hit.addEventListener("touchmove", move, { passive: true });
+    hit.addEventListener("mouseleave", leave);
+    hit.addEventListener("touchend", leave);
+  }
+  window.addEventListener("resize", function () { clearTimeout(window._rz); window._rz = setTimeout(function () { drawChart(); drawEnergy(); }, 150); });
+
+  // ---- weather card
+  var WXI = {
+    moon: "<svg class='ic' viewBox='0 0 32 32'><path d='M21 22.5A9 9 0 0 1 12.5 8a9 9 0 1 0 12 11.4 8.8 8.8 0 0 1-3.5 3.1z' fill='#d9dde6'/></svg>",
+    moonCloud: "<svg class='ic' viewBox='0 0 32 32'><path d='M15 13a6 6 0 0 1-5.5-8.2 6.5 6.5 0 1 0 8 8.3A6 6 0 0 1 15 13z' fill='#d9dde6'/><path d='M11 27h13a5 5 0 0 0 0-10 7 7 0 0 0-13 3 4 4 0 0 0 0 7z' fill='#aab1bb'/></svg>",
+    fog: "<svg class='ic' viewBox='0 0 32 32'><g stroke='#9aa1ab' stroke-width='2.6' stroke-linecap='round'><path d='M6 12h20M4 17h24M7 22h18'/></g></svg>",
+    rain: "<svg class='ic' viewBox='0 0 32 32'><path d='M8 20h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 20z' fill='#8e959f'/><g stroke='#4b9be0' stroke-width='2.2' stroke-linecap='round'><path d='M11 23l-1.5 4M17 23l-1.5 4M23 23l-1.5 4'/></g></svg>",
+    storm: "<svg class='ic' viewBox='0 0 32 32'><path d='M8 19h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 19z' fill='#7d848e'/><path d='M17 18l-5 7h4l-2 5 6-8h-4l2-4z' fill='#f5b31c'/></svg>"
+  };
+  // WMO weather codes to an icon and words
+  function wxKind(code, day) {
+    if (code === null || code === undefined) return [ICON.unknown, ""];
+    if (code === 0) return day ? [ICON.sunny, "Sunny"] : [WXI.moon, "Clear"];
+    if (code === 1) return day ? [ICON["mostly sunny"], "Mostly sunny"] : [WXI.moonCloud, "Mostly clear"];
+    if (code === 2) return day ? [ICON["partly cloudy"], "Partly cloudy"] : [WXI.moonCloud, "Partly cloudy"];
+    if (code === 3) return [ICON.cloudy, "Cloudy"];
+    if (code === 45 || code === 48) return [WXI.fog, "Fog"];
+    if (code >= 51 && code <= 57) return [WXI.rain, "Drizzle"];
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return [WXI.rain, code >= 80 ? "Showers" : "Rain"];
+    if (code >= 71 && code <= 77) return [ICON.cloudy, "Snow"];
+    if (code >= 95) return [WXI.storm, "Storm"];
+    return [ICON.cloudy, ""];
+  }
+  function deg0(v) { return v === null || v === undefined ? "" : Math.round(v) + "°"; }
+  function pollWeather() {
+    fetch("/api/weather", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (w) {
+      if (!w.ok) { $("wx").hidden = true; $("wxt").hidden = true; return; }
+      $("wx").hidden = false;
+      var k = wxKind(w.now.code, w.now.day);
+      $("wx-icon").innerHTML = k[0];
+      $("wx-temp").textContent = w.now.temp !== null ? w.now.temp.toFixed(1) + "°" : "";
+      $("wx-cond").textContent = k[1] + (w.now.feels !== null && w.now.feels !== undefined ? " · Feels like " + w.now.feels.toFixed(1) + "°" : "");
+      $("wx-lo").textContent = deg0(w.today.min);
+      $("wx-hi").textContent = deg0(w.today.max);
+      var mm = w.today.rain_mm;
+      $("wx-rain").textContent = (w.today.rain !== null ? w.today.rain + "% chance of rain" : "") +
+        (mm !== null && mm !== undefined ? (mm < 1 ? ", under 1 mm" : ", " + Math.round(mm) + " mm") : "");
+      $("wx-hours").innerHTML = w.hours.map(function (h, i) {
+        var hk = wxKind(h.code, h.day), d = new Date(h.t + ":00");
+        var hr = d.getHours(), lbl = i === 0 ? "Now" : (hr % 12 || 12) + (hr < 12 ? "am" : "pm");
+        return "<div class='wxh" + (i === 0 ? " now" : "") + "' title='" + hk[1] + "'><div class='t'>" + lbl + "</div>" + hk[0] +
+          "<div class='tp'>" + deg0(h.temp) + "</div><div class='rn'>" + (h.rain !== null ? h.rain + "%" : "") + "</div>" +
+          "<div class='pv'>" + (h.solar_kw ? h.solar_kw.toFixed(1) + " kW" : "") + "</div></div>";
+      }).join("");
+      showTomorrow(w);
+      $("wx-note").innerHTML = "Hourly: temperature, chance of rain and expected solar. Updated " + hm(w.updated) +
+        ". Weather: <a href='https://open-meteo.com/' target='_blank' rel='noopener'>Open-Meteo.com</a>";
+    }).catch(function () {});
+  }
+
+  // ---- tomorrow: the daytime hours, with the day's expected solar
+  function rainText(r, mm) {
+    return (r !== null && r !== undefined ? r + "% chance of rain" : "") +
+      (mm !== null && mm !== undefined ? (mm < 1 ? ", under 1 mm" : ", " + Math.round(mm) + " mm") : "");
+  }
+  function showTomorrow(w) {
+    var t = w.tomorrow, hrs = w.tomorrow_hours || [];
+    if (!t || !hrs.length) { $("wxt").hidden = true; return; }
+    $("wxt").hidden = false;
+    $("wxt-title").textContent = "Tomorrow, " + new Date(t.date + "T12:00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" });
+    // the day's look: the most common weather in the middle of the day
+    var mid = hrs.filter(function (h) { var hr = +h.t.slice(11, 13); return hr >= 9 && hr <= 15; }), seen = {}, top = null;
+    mid.forEach(function (h) { seen[h.code] = (seen[h.code] || 0) + 1; if (top === null || seen[h.code] > seen[top]) top = h.code; });
+    var k = wxKind(top !== null ? top : hrs[0].code, 1);
+    $("wxt-icon").innerHTML = k[0];
+    $("wxt-solar").textContent = t.solar_kwh !== null && t.solar_kwh !== undefined ? Math.round(t.solar_kwh) + " kWh" : "";
+    $("wxt-cond").textContent = (k[1] ? k[1] + " \u00b7 " : "") + "solar expected";
+    $("wxt-lo").textContent = deg0(t.min);
+    $("wxt-hi").textContent = deg0(t.max);
+    $("wxt-rain").textContent = rainText(t.rain, t.rain_mm);
+    var peak = Math.max.apply(null, hrs.map(function (h) { return h.solar_kw || 0; }));
+    $("wxt-hours").innerHTML = hrs.map(function (h) {
+      var hk = wxKind(h.code, h.day), hr = +h.t.slice(11, 13), lbl = (hr % 12 || 12) + (hr < 12 ? "am" : "pm");
+      var best = peak > 0 && h.solar_kw >= peak * 0.8;
+      return "<div class='wxh" + (best ? " best" : "") + "' title='" + hk[1] + (best ? ", among the best solar hours" : "") + "'><div class='t'>" + lbl + "</div>" + hk[0] +
+        "<div class='tp'>" + deg0(h.temp) + "</div><div class='rn'>" + (h.rain !== null ? h.rain + "%" : "") + "</div>" +
+        "<div class='pv'>" + (h.solar_kw ? h.solar_kw.toFixed(1) + " kW" : "") + "</div></div>";
+    }).join("");
+  }
+
+  // ---- full charge schedule
+  var ICON = {
+    "sunny": "<svg class='ic' viewBox='0 0 32 32'><circle cx='16' cy='16' r='6' fill='#f5b31c'/><g stroke='#f5b31c' stroke-width='2.4' stroke-linecap='round'><path d='M16 3v4M16 25v4M3 16h4M25 16h4M6.8 6.8l2.8 2.8M22.4 22.4l2.8 2.8M6.8 25.2l2.8-2.8M22.4 9.6l2.8-2.8'/></g></svg>",
+    "mostly sunny": "<svg class='ic' viewBox='0 0 32 32'><circle cx='12' cy='12' r='5' fill='#f5b31c'/><g stroke='#f5b31c' stroke-width='2.2' stroke-linecap='round'><path d='M12 2v3M2 12h3M4.9 4.9l2.1 2.1M19.1 4.9L17 7'/></g><path d='M11 26h13a5 5 0 0 0 0-10 7 7 0 0 0-13 3 4 4 0 0 0 0 7z' fill='#c9ced6'/></svg>",
+    "partly cloudy": "<svg class='ic' viewBox='0 0 32 32'><circle cx='11' cy='11' r='4.5' fill='#f5b31c'/><path d='M9 27h15a6 6 0 0 0 0-12 8 8 0 0 0-15 3 4.5 4.5 0 0 0 0 9z' fill='#aab1bb'/></svg>",
+    "cloudy": "<svg class='ic' viewBox='0 0 32 32'><path d='M8 26h16a6 6 0 0 0 0-12 8 8 0 0 0-15 2.5A4.8 4.8 0 0 0 8 26z' fill='#8e959f'/></svg>",
+    "unknown": "<svg class='ic' viewBox='0 0 32 32'></svg>"
+  };
+  function dayName(iso, short) {
+    var d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString([], short ? { weekday: "short" } : { weekday: "short", day: "numeric", month: "short" });
+  }
+  // "Today" and "Tomorrow" for the forecast days, using the Pi's date
+  var SC_TODAY = null;
+  function isoAdd(iso, n) { var d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n);
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function dayLabel(iso, short) {
+    var rel = !SC_TODAY ? "" : iso === SC_TODAY ? "Today" : iso === isoAdd(SC_TODAY, 1) ? "Tomorrow" : "";
+    if (short) return rel === "Today" ? rel : dayName(iso, true);
+    return rel ? rel + " (" + dayName(iso) + ")" : dayName(iso);
+  }
+  function relDays(n) { return n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : Math.abs(n) + " days ago"; }
+
+  function renderSchedule(sc) {
+    $("sched").hidden = false;
+    SC_TODAY = sc.today || null;
+    var due = $("sc-due"), meta = $("sc-meta");
+    if (!sc.last_full) {
+      due.className = "due soon";
+      due.textContent = "No full charge recorded yet";
+      meta.innerHTML = "Set the car's charge limit to 100% and it will be recorded automatically when it gets there.";
+    } else {
+      var n = sc.days_left;
+      due.className = "due " + (n < 0 ? "late" : n <= 1 ? "soon" : "ok");
+      due.textContent = n < 0 ? "Overdue by " + (-n) + (n === -1 ? " day" : " days") : "Next 100% due " + dayName(sc.due) + " (" + relDays(n) + ")";
+      var lastDays = Math.round((Date.now() / 1000 - sc.last_full) / 86400);
+      meta.innerHTML = "Last 100%: " + new Date(sc.last_full * 1000).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) +
+        " (" + relDays(-lastDays) + ")" + (sc.soc !== null && sc.soc !== undefined ? " &#183; now " + sc.soc + "%" + (sc.need_kwh > 0 ? ", about " + Math.round(sc.need_kwh) + " kWh to full" : "") : "");
+    }
+    var best = sc.forecast.filter(function (d) { return d.best; })[0];
+    if (best) {
+      var bd = new Date(best.date + "T12:00:00").toLocaleDateString([], { weekday: "long", day: "numeric", month: "short" });
+      var rel = best.date === SC_TODAY ? "today, " : best.date === isoAdd(SC_TODAY, 1) ? "tomorrow, " : "";
+      meta.innerHTML += "<br>Best day to charge: <b>" + rel + bd + "</b>, " + best.label + ", about " + Math.round(best.solar_kwh) + " kWh of solar forecast" +
+        (sc.best_first_good ? "<br><span class='muted'>It's due, so this is the first home day with enough sun for the charge and the house.</span>" : "") +
+      (sc.home_learned ? "<br><span class='muted'>Home days are learned from where the car has been during the day.</span>" : "") +
+      (sc.best_late ? "<br><span class='muted'>The car isn't usually home all day before it's due, so this is the first good home day after. A few days late is fine for LFP.</span>" : "");
+    }
+    else if (sc.forecast_error) meta.innerHTML += "<br><span class='muted'>Solar forecast unavailable right now</span>";
+    $("sc-days").innerHTML = sc.forecast.slice(0, 7).map(function (d) {
+      var cls = "day7" + (d.home ? "" : " away") + (d.best ? " best" : "") + (d.due ? " dueday" : "");
+      var tag = d.best ? "<span class='tag'>Best</span>" : d.due ? "<span class='tag'>Due</span>" : "";
+      return "<div class='" + cls + "' title='" + (d.home ? "Car usually home all day" : "Car usually out during the day") + "'>" + tag +
+        "<div class='dn'>" + dayLabel(d.date, true) + "</div>" +
+        "<div class='dt'>" + new Date(d.date + "T12:00:00").toLocaleDateString([], { day: "numeric", month: "short" }) + "</div>" + (ICON[d.label] || ICON.unknown) +
+        "<div class='kw'>" + (d.solar_kwh !== null ? Math.round(d.solar_kwh) + " kWh" : "n/a") + "</div>" +
+        "<div class='lb'>" + d.label + "</div></div>";
+    }).join("");
+  }
+  function pollSchedule() {
+    fetch("/api/schedule", { cache: "no-store" }).then(function (r) { return r.json(); }).then(renderSchedule).catch(function () {});
+  }
+
+  showTab();
+  poll(); pollHistory(); pollDays(); pollSchedule(); pollWeather(); pollBill();
+  setInterval(pollBill, 300000);
+  setInterval(pollWeather, 600000);
+  setInterval(pollSchedule, 120000);
+  setInterval(tick, 10000);
+  (function () { var r = $("readring"); r.classList.add("run"); })();
+  setInterval(tickClock, 1000);
+  setInterval(pollHistory, 60000);
+  setInterval(pollDays, 300000);
+})();
+</script>
+<script>
+(function () {
+  var h = document.querySelector("header");
+  function f() { h.classList.toggle("stuck", window.scrollY > 4); }
+  window.addEventListener("scroll", f, { passive: true }); f();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<script>try { var t = localStorage.getItem("sc-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23121722%22/%3E%3Cg stroke=%22%23ffc53d%22 stroke-width=%224.5%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2%22/%3E%3C/g%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2215%22 fill=%22%23ffc53d%22/%3E%3Cpath d=%22M35 19 L24 34 H31 L28 45 L40 29 H33 Z%22 fill=%22%23121722%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<meta name="theme-color" content="#121722">
+<meta name="apple-mobile-web-app-title" content="SolarCharge">
+<title>SolarCharge Sessions</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef; --surface: #fcfcfb; --surface-2: #f0efec; --border: #e2e0da;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7c7a74; --grid: #e6e4de;
+  --s-solar: #eb6834; --s-grid: #7a4fd4; --good: #0a8a0a; --crit: #d03b3b; --sc: #e5191f; --accent: #2a78d6; --accent-ink: #fff;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --border: #2e2e2b;
+    --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86; --grid: #2a2a27;
+    --s-solar: #d95926; --s-grid: #a17ff0; --good: #2fbf2f; --crit: #e66767; --sc: #ff4545; --accent: #3987e5; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --border: #2e2e2b;
+  --text: #f0efec; --text-2: #c3c2b7; --text-3: #8f8e86; --grid: #2a2a27;
+  --s-solar: #d95926; --s-grid: #a17ff0; --good: #2fbf2f; --crit: #e66767; --sc: #ff4545; --accent: #3987e5; --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { background: var(--bg); }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+h1 { font-size: 20px; font-weight: 650; margin: 0; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+h1 img { width: 28px; height: 28px; border-radius: 7px; }
+nav { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; }
+nav a { font-size: 14px; color: var(--text-2); text-decoration: none; padding: 4px 12px; border-radius: 7px; }
+nav a.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 550; }
+.theme { margin-left: auto; background: none; border: 1px solid var(--border); color: var(--text-2); border-radius: 8px; font: inherit; font-size: 13px; padding: 3px 9px; cursor: pointer; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+.card h2 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 0; text-transform: uppercase; letter-spacing: .05em; }
+.toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.seg { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--text-2); padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+.seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 550; }
+.btn { margin-left: auto; font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.btn:hover { border-color: var(--text-3); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.tiles.drive { grid-template-columns: repeat(4, 1fr); }
+.group { font-size: 12px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); margin: 4px 2px 8px; }
+@media (max-width: 900px) { .tiles, .tiles.drive { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+.tile .label { font-size: 12px; color: var(--text-2); }
+.tile .value { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.tile .value small { font-size: 13px; font-weight: 500; color: var(--text-2); margin-left: 2px; }
+.tile .sub { font-size: 12px; color: var(--text-3); }
+/* the fuel price slider under the fuel comparison tile */
+.fuelslide { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--text-3); }
+.fuelslide input { flex: 1; min-width: 0; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.fuelslide b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+.charthead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+.legendrow { display: flex; gap: 14px; font-size: 13px; color: var(--text-2); }
+.legendrow span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.chart { position: relative; height: 240px; }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart .axis text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline { stroke: var(--text-3); stroke-width: 1; }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .hl, .chart .hl.on { opacity: 1; }
+.chart .hl { fill: var(--text-3); opacity: 0; pointer-events: none; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.12); min-width: 160px; display: none; z-index: 5; }
+.tip .t { color: var(--text-3); font-size: 12px; margin-bottom: 4px; }
+.tip .r { display: flex; align-items: center; gap: 7px; }
+.tip .r b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-3); font-size: 14px; text-align: center; padding: 0 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 8px 6px; border-top: 1px solid var(--border); white-space: nowrap; }
+th { font-weight: 600; color: var(--text-2); font-size: 12px; border-top: 0; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+tr.month td { border-top: 0; padding: 18px 6px 6px; text-align: left; white-space: normal; }
+tr.month:first-child td { padding-top: 4px; }
+tr.month .mname { font-size: 13px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--text); }
+tr.month .msum { font-size: 13px; color: var(--text-3); margin-left: 10px; }
+tr.live td { color: var(--text); }
+.pill { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid currentColor; color: var(--good); margin-left: 6px; }
+.pill.away { color: var(--accent); }
+.pill.sc { color: var(--sc); }
+.pill.est { color: var(--text-3); }
+.btn.more { display: block; margin: 12px auto 0; }
+.btn.more[hidden] { display: none; }
+.pill.work { color: var(--accent); margin-left: 0; }
+table.drive td.route, table.drive th:nth-child(3) { text-align: left; white-space: normal; }
+@media (max-width: 480px) {
+  .toolbar .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .toolbar .seg button { padding-left: 4px; padding-right: 4px; font-size: 13px; white-space: nowrap; }
+  .toolbar .btn { margin-left: auto; }
+}
+.exports { font-size: 13px; color: var(--text-3); margin-top: 12px; line-height: 1.7; }
+.exports a { color: var(--accent); text-decoration: none; margin-right: 10px; white-space: nowrap; }
+.exports a:hover { text-decoration: underline; }
+.share { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.share .bar { width: 46px; height: 6px; border-radius: 3px; background: var(--s-grid); overflow: hidden; display: inline-block; }
+.share .bar i { display: block; height: 100%; background: var(--s-solar); }
+.muted { color: var(--text-3); }
+.tablewrap { overflow-x: auto; }
+@media (max-width: 700px) { .hide-sm, .share .bar { display: none; } th, td { padding: 8px 4px; } }
+footer { margin-top: 18px; font-size: 12px; color: var(--text-3); text-align: center; }
+
+.theme { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 30px; padding: 0 !important; }
+.theme svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme .i-moon path { fill: currentColor; stroke: none; }
+.theme .i-sun { display: none; }
+:root[data-theme="dark"] .theme .i-sun { display: block; }
+:root[data-theme="dark"] .theme .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .i-sun { display: block; }
+  :root:not([data-theme="light"]) .theme .i-moon { display: none; }
+}
+.theme:hover { color: var(--text); }
+nav a[hidden] { display: none !important; }
+/* tabs stay at the top while scrolling; the shadow paints the page colour edge to edge behind them */
+header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding: 12px 0; margin-top: -12px;
+  box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax -1px); }
+header.stuck { box-shadow: 0 0 0 100vmax var(--bg), 0 1px 0 100vmax var(--border); }
+@media (max-width: 600px) {
+  header { gap: 8px 6px; }
+  header h1 .t { display: none; }
+  header h1 img { width: 26px; height: 26px; }
+  header nav a, header .nav a { padding: 4px 5px; font-size: 12.5px; }
+  header nav, header .nav { padding: 3px; }
+}
+
+/* on a phone, the tabs move to a bar along the bottom with icons, like an app */
+.tabbar { display: none; }
+@media (max-width: 600px) {
+  header nav, header .nav { display: none; }
+  header h1 .t { display: inline; }
+  .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface);
+    border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+  .tabbar a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0;
+    font-size: 11px; font-weight: 550; color: var(--text-3); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tabbar a span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tabbar a.on { color: var(--accent); }
+  .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><img src="/img/icon-180.png" alt="SolarCharge"><span class="t">SolarCharge</span></h1>
+    <nav><a href="/#control">Control</a><a href="/#energy">Energy</a><a href="/sessions" class="on" id="nav-car">Sessions</a><a href="/#system">System</a></nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="period">
+      <button type="button" data-p="today">Today</button>
+      <button type="button" data-p="week">This week</button>
+      <button type="button" data-p="month" class="on">This month</button>
+      <button type="button" data-p="last">Last month</button>
+      <button type="button" data-p="year">This year</button>
+      <button type="button" data-p="all">All time</button>
+    </div>
+    <button class="btn" id="csv" type="button">Download CSV</button>
+  </div>
+
+  <div class="group">Charging</div>
+  <section class="tiles charge">
+    <div class="card tile"><div class="label">Charged</div><div class="value" id="t-kwh">&nbsp;</div><div class="sub" id="t-kwhsub">&nbsp;</div></div>
+    <div class="card tile"><div class="label">Solar</div><div class="value" id="t-share">&nbsp;</div><div class="sub" id="t-solar">&nbsp;</div></div>
+    <div class="card tile"><div class="label">Cost</div><div class="value" id="t-cost">&nbsp;</div><div class="sub" id="t-costsub">&nbsp;</div></div>
+    <div class="card tile"><div class="label">Saved by solar</div><div class="value" id="t-saved">&nbsp;</div><div class="sub">vs charging from the grid</div></div>
+  </section>
+  <div class="group">Driving</div>
+  <section class="tiles drive">
+    <div class="card tile"><div class="label">Driven</div><div class="value" id="t-km">&nbsp;</div><div class="sub" id="t-kmsub">&nbsp;</div></div>
+    <div class="card tile"><div class="label">Efficiency</div><div class="value" id="t-eff">&nbsp;</div><div class="sub" id="t-effsub">&nbsp;</div></div>
+    <div class="card tile"><div class="label">Effective cost</div><div class="value" id="t-ecost">&nbsp;</div><div class="sub" id="t-ecostsub">&nbsp;</div></div>
+    <div class="card tile"><div class="label" id="t-fuellbl">Same km in fuel</div><div class="value" id="t-fuel">&nbsp;</div><div class="sub" id="t-fuelsub">&nbsp;</div>
+      <label class="fuelslide"><span id="t-fuelpl">Price</span><input type="range" id="t-fuelprice" min="1.50" max="3.00" step="0.05" aria-label="Fuel price per litre"><b id="t-fuelpv"></b></label></div>
+  </section>
+
+  <section class="card" style="margin-bottom:14px">
+    <div class="charthead">
+      <h2 id="charttitle">Energy by day</h2>
+      <div class="legendrow">
+        <span><span class="swatch" style="background:var(--s-solar)"></span>Solar</span>
+        <span><span class="swatch" style="background:var(--s-grid)"></span>Grid</span>
+        <span id="lg-sc" hidden><span class="swatch" style="background:var(--sc)"></span>Supercharger</span>
+      </div>
+    </div>
+    <div class="chart" id="chart"><div class="tip" id="tip"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="charthead"><h2>Charging sessions</h2></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Date</th><th class="hide-sm">Plugged in</th><th class="hide-sm">Charging</th>
+          <th>kWh</th><th>Solar</th><th class="hide-sm">Grid kWh</th><th class="hide-sm">Peak kW</th><th class="hide-sm">Into battery</th>
+          <th>Cost</th><th class="hide-sm">Saved</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button class="btn more" id="cmore" type="button" hidden>Show more</button>
+    <div class="exports" id="exports"></div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <div class="charthead"><h2>Driving sessions</h2><span class="muted" id="drivesum" style="font-size:13px"></span></div>
+    <div class="tablewrap">
+      <table class="drive">
+        <thead><tr>
+          <th>Date</th><th class="hide-sm">Time</th><th class="hide-sm">Route</th><th>km</th><th class="hide-sm">Minutes</th>
+          <th>kWh/100 km</th><th>Cost</th><th>Type</th>
+        </tr></thead>
+        <tbody id="drows"></tbody>
+      </table>
+    </div>
+    <button class="btn more" id="dmore" type="button" hidden>Show more</button>
+  </section>
+<nav class="tabbar" id="tabbar" aria-label="Tabs"><a href="/#control" data-tab="control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Control</span></a><a href="/#energy" data-tab="energy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Energy</span></a><a href="/sessions" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5H2.4c-.3 0-.5-.2-.5-.5v-1.5c0-.6.4-1.2 1-1.3l4.4-1.1 3.2-2.7c.9-.7 2-1.1 3.1-1.1h.9c1.9 0 3.7.7 5.1 2l2.2 2c.4.4.6.9.6 1.4v2.3c0 .3-.2.5-.5.5h-.9M8.2 16.5h7.6"/><circle cx="6.1" cy="16.5" r="2.1"/><circle cx="17.9" cy="16.5" r="2.1"/><path d="M9.6 11.5h10.6"/></svg><span data-car>Sessions</span></a><a href="/#system" data-tab="system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span>System</span></a></nav>
+  <footer id="footer">A charging session runs from plugging in to unplugging, and costs use the tariff in config.ini at the time. Driving sessions are the trips TeslaTrack records.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var data = null, period = "month", limC = 10, limD = 10;   // rows shown in each table before Show more
+
+  try { var t = localStorage.getItem("sc-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  $("theme").addEventListener("click", function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    var next = dark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("sc-theme", next); } catch (e) {}
+  });
+
+  function d(ts) { return new Date(ts * 1000); }
+  function hm(ts) { var x = d(ts); return ("0" + x.getHours()).slice(-2) + ":" + ("0" + x.getMinutes()).slice(-2); }
+  function dur(min) { if (!min) return "0:00"; return Math.floor(min / 60) + ":" + ("0" + (min % 60)).slice(-2); }
+  function money(v) { return "$" + (v || 0).toFixed(2); }
+  function kwh(v) { return (v || 0).toFixed(1); }
+  function monthKey(ts) { var x = d(ts); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2); }
+  function dayKey(ts) { var x = d(ts); return monthKey(ts) + "-" + ("0" + x.getDate()).slice(-2); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function range(p) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    if (p === "today") return [new Date(y, m, now.getDate()), new Date(y, m, now.getDate() + 1)];
+    if (p === "week") {   // Sunday to Saturday
+      var sun = now.getDate() - now.getDay();
+      return [new Date(y, m, sun), new Date(y, m, sun + 7)];
+    }
+    if (p === "month") return [new Date(y, m, 1), new Date(y, m + 1, 1)];
+    if (p === "last") return [new Date(y, m - 1, 1), new Date(y, m, 1)];
+    if (p === "year") return [new Date(y, 0, 1), new Date(y + 1, 0, 1)];
+    return [new Date(2000, 0, 1), new Date(2100, 0, 1)];
+  }
+
+  // when a session is dated: the day it was unplugged (or now, while still plugged in)
+  function when(s) { return s.end || (s.live ? Date.now() / 1000 : s.start); }
+  // the part of a session that falls in a period. Sessions record each day's charging, so one that
+  // runs overnight counts on the days it charged; older ones without that go by the day they were unplugged
+  function portion(s, a, b) {
+    if (!s.days) return when(s) >= a && when(s) < b ? s : null;
+    var k = 0, sk = 0, mins = 0, dates = Object.keys(s.days);
+    dates.forEach(function (day) {
+      var p = day.split("-"), t = new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 1000;
+      if (t >= a && t < b) { k += s.days[day][0]; sk += s.days[day][1]; mins += s.days[day][2]; }
+    });
+    var any = dates.some(function (day) { var p = day.split("-"), t = new Date(+p[0], +p[1] - 1, +p[2]).getTime() / 1000; return t >= a && t < b; });
+    if (!any) return s.live && s.start < b && (s.end || Date.now() / 1000) >= a ? s : null;   // plugged in, not charged yet
+    if (k >= (s.kwh || 0) - 0.01) return s;                                                     // all of it is in this period
+    var c = Object.assign({}, s), ip = s.import_price || 0, fp = s.feed_in_price || 0, f = s.kwh ? k / s.kwh : 0;
+    c.part_of = s.kwh;
+    c.kwh = k; c.solar_kwh = sk; c.grid_kwh = Math.max(0, k - sk);
+    c.solar_pct = k > 0 ? Math.round(100 * sk / k) : 0;
+    c.charge_min = mins;
+    c.cost = c.grid_kwh * ip + sk * fp; c.saved = sk * (ip - fp);
+    if (s.batt_kwh) c.batt_kwh = s.batt_kwh * f;
+    return c;
+  }
+  function inPeriod() {
+    var r = range(period), a = r[0].getTime() / 1000, b = r[1].getTime() / 1000, list = [];
+    data.sessions.forEach(function (s) { var p = portion(s, a, b); if (p) list.push(p); });
+    if (data.current) {
+      var c = Object.assign({}, data.current); c.live = true;
+      var p = portion(c, a, b); if (p) list.push(p);
+    }
+    return list.sort(function (x, y) { return when(y) - when(x); });
+  }
+
+  function sum(list, k) { return list.reduce(function (t, s) { return t + (s[k] || 0); }, 0); }
+
+  function carName() {
+    if (data && data.car_name) { $("nav-car").textContent = data.car_name; document.title = data.car_name + " | SolarCharge"; }
+  }
+  function render() {
+    carName();
+    var all = inPeriod();
+    var live = all.filter(function (s) { return s.live; });
+    var list = all.filter(function (s) { return !s.live; });
+    var n = all.length, total = sum(all, "kwh"), solar = sum(all, "solar_kwh"), grid = sum(all, "grid_kwh");
+    var cost = sum(all, "cost"), saved = sum(all, "saved"), chg = sum(all, "charge_min");
+    $("t-kwh").innerHTML = kwh(total) + "<small>kWh</small>";
+    $("t-kwhsub").textContent = n + (n === 1 ? " session, " : " sessions, ") + dur(chg) + " charging";
+    $("t-share").innerHTML = total > 0 ? Math.round(100 * solar / total) + "<small>%</small>" : "<span class='muted'>n/a</span>";
+    $("t-solar").textContent = kwh(solar) + " kWh solar, " + kwh(grid) + " kWh grid";
+    $("t-cost").textContent = money(cost);
+    $("t-costsub").textContent = total > 0 ? Math.round(100 * cost / total) + "c per kWh average" : " ";
+    $("t-saved").textContent = money(saved);
+    renderFuel(cost, total);
+    renderTable(list, live);
+    renderDrives();
+    renderChart(all);
+  }
+
+  // distance from the car's odometer (TeslaTrack), and what the same kilometres would cost in fuel
+  // Odometer at the start of day `key`: the reading at the end of the last recorded day before it.
+  // Before TeslaTrack's first record, it's estimated on a straight line from the delivery date
+  // and odometer (config.ini) to that first record. Returns [km, estimated].
+  function dayNum(k) { return Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10)) / 864e5; }
+  function odoAt(dist, key) {
+    var keys = Object.keys(dist.days).sort(), before = null;
+    for (var i = 0; i < keys.length; i++) if (keys[i] < key) before = keys[i];
+    if (before) return [dist.days[before], false];
+    var dv = dist.delivery;
+    if (!dv || !keys.length) return [null, true];
+    if (key <= dv.date) return [dv.odo, false];
+    var first = keys[0], span = dayNum(first) + 1 - dayNum(dv.date);   // first record is an end of day reading
+    var frac = span > 0 ? Math.min(1, (dayNum(key) - dayNum(dv.date)) / span) : 1;
+    return [dv.odo + (dist.days[first] - dv.odo) * frac, true];
+  }
+  var fuelArgs = [0, 0];
+  function renderFuel(cost, total) {
+    // called again by the fuel slider with no arguments: reuse the period's figures
+    if (arguments.length) fuelArgs = [cost, total]; else { cost = fuelArgs[0]; total = fuelArgs[1]; }
+    tripRate = null;
+    var dist = data.distance, f = data.fuel || {};
+    $("t-fuellbl").textContent = "Same km in " + (f.name || "fuel");
+    // the slider shows the price in use; while it's being dragged, the tile follows it
+    var sl = $("t-fuelprice");
+    if (f.price) {
+      if (fuelDraft === null) sl.value = f.price.toFixed(2);
+      $("t-fuelpv").textContent = "$" + (fuelDraft !== null ? fuelDraft : f.price).toFixed(2);
+    }
+    $("t-fuelpl").textContent = (f.name ? f.name.charAt(0).toUpperCase() + f.name.slice(1) : "Fuel") + " $/L";
+    var na = function (why) {
+      $("t-km").innerHTML = "<span class='muted'>n/a</span>"; $("t-kmsub").textContent = why;
+      $("t-fuel").innerHTML = "<span class='muted'>n/a</span>"; $("t-fuelsub").innerHTML = "&nbsp;";
+      $("t-eff").innerHTML = "<span class='muted'>n/a</span>"; $("t-effsub").innerHTML = "&nbsp;";
+      $("t-ecost").innerHTML = "<span class='muted'>n/a</span>"; $("t-ecostsub").innerHTML = "&nbsp;";
+    };
+    if (!dist || dist.now == null || !dist.days) return na("needs TeslaTrack");
+    var r = range(period), now = new Date();
+    var key = function (dt) { return dt.getFullYear() + "-" + ("0" + (dt.getMonth() + 1)).slice(-2) + "-" + ("0" + dt.getDate()).slice(-2); };
+    var a = odoAt(dist, key(r[0])), b = r[1] > now ? [dist.now, false] : odoAt(dist, key(r[1]));
+    if (a[0] == null) a = [dist.delivery ? dist.delivery.odo : 0, true];
+    if (b[0] == null) return na("no odometer readings yet for this period");
+    var km = Math.max(0, b[0] - a[0]), est = a[1] || b[1];
+    $("t-km").innerHTML = Math.round(km).toLocaleString() + "<small>km" + (est ? " est." : "") + "</small>";
+    var ntrips = tripsIn(r[0].getTime() / 1000, r[1].getTime() / 1000).length;
+    $("t-kmsub").textContent = km < 1 ? "no driving recorded" : ntrips ? ntrips + (ntrips === 1 ? " trip" : " trips") + " recorded" : "from the odometer";
+    // driving efficiency from the car's own battery use on each trip (TeslaTrack), like the car shows;
+    // the charged energy per km is higher, as it also covers charging losses and the car's use while parked
+    var ra = r[0].getTime() / 1000, rb = r[1].getTime() / 1000, tk = 0, te = 0;
+    tripsIn(ra, rb).forEach(function (t) { if (t.kwh) { tk += t.km; te += t.kwh; } });
+    // overall (everything charged per km) only means something over a month or more: over a day or a
+    // week, the battery level at the start and end swings it, so it's left out for those
+    var na2 = "<span class='muted'>n/a</span>", long = period !== "today" && period !== "week";
+    var overall = long && km >= 50 && total > 0 ? "overall " + (100 * total / km).toFixed(1) + ", incl. charging losses and use while parked" : "";
+    // with no trips in the period (before TeslaTrack), assume the efficiency of all the trips recorded since
+    var allTk = 0, allTe = 0;
+    trips().forEach(function (t) { if (t.kwh) { allTk += t.km; allTe += t.kwh; } });
+    var assumed = tk < 5 && allTk >= 20 && km >= 1 ? 100 * allTe / allTk : null;
+    var Overall = overall ? overall.charAt(0).toUpperCase() + overall.slice(1) : "";
+    if (tk >= 5) {
+      $("t-eff").innerHTML = (100 * te / tk).toFixed(1) + "<small>kWh/100 km</small>";
+      $("t-effsub").textContent = overall ? "driving. " + Overall : "driving, from the battery on " + Math.round(tk) + " km of trips";
+    } else if (assumed) {
+      $("t-eff").innerHTML = assumed.toFixed(1) + "<small>kWh/100 km est.</small>";
+      $("t-effsub").textContent = "no trips recorded, so assumed from later trips: about " + Math.round(km * assumed / 100) +
+        " kWh for driving" + (overall ? ". " + Overall : "");
+    } else if (overall) {
+      $("t-eff").innerHTML = na2;
+      $("t-effsub").textContent = "no trips recorded. " + Overall;
+    } else { $("t-eff").innerHTML = na2; $("t-effsub").textContent = "no trips recorded in this period"; }
+    // effective cost of driving: the average price paid per kWh charged, times the efficiency.
+    // A day or a week often has little charging, so then the all time average price is used
+    var effv = tk >= 5 ? 100 * te / tk : assumed || (overall ? 100 * total / km : null);
+    var allS = (data.sessions || []).concat(data.current ? [data.current] : []);
+    var allK = sum(allS, "kwh"), allC = sum(allS, "cost");
+    var rate = total >= 5 ? cost / total : allK > 0 ? allC / allK : null, rateAll = total < 5;
+    tripRate = rate;
+    if (effv && rate != null) {
+      // total cost of the distance driven: km x kWh per km x average price per kWh
+      var dcost = km * effv / 100 * rate;
+      $("t-ecost").innerHTML = money(dcost);
+      $("t-ecostsub").textContent = Math.round(km) + " km \u00d7 " + effv.toFixed(1) + " kWh/100 km \u00d7 " + Math.round(rate * 100) + "c/kWh" +
+        (rateAll ? " (all time average)" : "") + ", " + (100 * dcost / km).toFixed(1) + "c per km";
+    } else { $("t-ecost").innerHTML = na2; $("t-ecostsub").textContent = "needs trips and charging"; }
+    if (km < 1 || !f.l_per_100km || !f.price) { $("t-fuel").innerHTML = "<span class='muted'>n/a</span>"; $("t-fuelsub").innerHTML = "&nbsp;"; return; }
+    if (fuelDraft !== null) f = Object.assign({}, f, { price: fuelDraft });
+    var fuel = km * f.l_per_100km / 100 * f.price;
+    // what the same distance would have cost in fuel, with the saving underneath
+    $("t-fuel").innerHTML = money(fuel);
+    $("t-fuelsub").textContent = Math.round(km * f.l_per_100km / 100) + " L at " + f.l_per_100km + " L/100 km and $" + f.price.toFixed(2) + "/L, " +
+      money(Math.max(0, fuel - cost)).replace(/<[^>]*>/g, "") + " saved";
+  }
+
+  // fuel price slider: the tile updates as it moves, and the price is saved on the Pi when let go
+  var fuelDraft = null;
+  $("t-fuelprice").addEventListener("input", function () { fuelDraft = +this.value; renderFuel(); });
+  $("t-fuelprice").addEventListener("change", function () {
+    var p = +this.value;
+    fetch("/api/fuel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ price: p }) })
+      .then(function (r) { if (r.ok && data && data.fuel) data.fuel.price = p; })
+      .catch(function () {})
+      .then(function () { fuelDraft = null; renderFuel(); });
+  });
+  var tripRate = null;   // average price per kWh for the period, set by renderFuel, used for each trip's cost
+  function trips() {
+    var dist = data && data.distance;
+    return ((dist && dist.trips) || []).map(function (t) {
+      return Array.isArray(t) ? { start: t[0], km: t[1], kwh: t[2] } : t;
+    });
+  }
+  function tripsIn(a, b) { return trips().filter(function (t) { return t.start >= a && t.start < b; }); }
+
+  $("cmore").addEventListener("click", function () { limC += 10; render(); });
+  $("dmore").addEventListener("click", function () { limD += 10; render(); });
+
+  function renderDrives() {
+    var r = range(period), list = tripsIn(r[0].getTime() / 1000, r[1].getTime() / 1000).sort(function (x, y) { return y.start - x.start; });
+    if (!data.distance) {
+      $("dmore").hidden = true;
+      $("drows").innerHTML = "<tr><td colspan='8' class='muted' style='text-align:center;padding:24px'>Trips come from TeslaTrack, which isn't connected.</td></tr>";
+      $("drivesum").textContent = ""; return;
+    }
+    var km = list.reduce(function (a, t) { return a + (t.km || 0); }, 0);
+    var wk = list.filter(function (t) { return t.work; }).reduce(function (a, t) { return a + (t.km || 0); }, 0);
+    $("drivesum").textContent = list.length ? list.length + (list.length === 1 ? " trip, " : " trips, ") + km.toFixed(0) + " km" +
+      (wk ? " (" + wk.toFixed(0) + " km work)" : "") : "";
+    moreBtn("dmore", list.length - limD);
+    $("drows").innerHTML = list.slice(0, limD).map(function (t) {
+      var date = d(t.start).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+      var route = (t.from || t.to) ? esc(t.from || "?") + " to " + esc(t.to || "?") : "<span class='muted'>n/a</span>";
+      var eff = t.kwh && t.km >= 1 ? (100 * t.kwh / t.km).toFixed(1) : "<span class='muted'>n/a</span>";
+      return "<tr><td>" + date + "</td><td class='hide-sm'>" + hm(t.start) + (t.end ? " to " + hm(t.end) : "") +
+        "</td><td class='hide-sm route'>" + route + "</td><td>" + (t.km || 0).toFixed(1) +
+        "</td><td class='hide-sm'>" + (t.minutes != null ? t.minutes : "<span class='muted'>n/a</span>") + "</td><td>" + eff +
+        "</td><td>" + (t.kwh && tripRate != null ? money(t.kwh * tripRate) : "<span class='muted'>n/a</span>") + "</td><td>" + (t.work ? "<span class='pill work'>Work</span>" : "<span class='muted'>Personal</span>") + "</td></tr>";
+    }).join("") || "<tr><td colspan='8' class='muted' style='text-align:center;padding:24px'>No trips recorded in this period.</td></tr>";
+  }
+
+  function renderTable(list, live) {
+    var head = (live || []).map(rowHtml).join("");
+    if (!list.length) {
+      $("cmore").hidden = true;
+      $("rows").innerHTML = head + "<tr><td colspan='10' class='muted' style='text-align:center;padding:24px'>No finished sessions in this period yet. A session is recorded when the car is unplugged.</td></tr>";
+      return;
+    }
+    $("rows").innerHTML = head + list.slice(0, limC).map(rowHtml).join("");
+    moreBtn("cmore", list.length - limC);
+  }
+  function moreBtn(id, left) {
+    var b = $(id);
+    b.hidden = left <= 0;
+    if (left > 0) b.textContent = "Show more (" + left + " more)";
+  }
+
+  function rowHtml(s) {
+        var html = "";
+        var date = d(when(s)).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+        var dd = function (t) { return d(t).toLocaleDateString([], { day: "numeric", month: "short" }); };
+        var span = s.estimated ? (dd(s.start) === dd(s.end) ? dd(s.start) + ", time unknown" : dd(s.start) + " to " + dd(s.end)) :
+          (dayKey(s.start) !== dayKey(when(s)) ? d(s.start).toLocaleDateString([], { weekday: "short" }) + " " : "") +
+          hm(s.start) + " to " + (s.live ? "now" : hm(s.end));
+        var where = s.estimated ? "<span class='pill est' title='" + esc(s.note || "Estimated") + "'>Estimated</span>" : !s.away ? "" : s.supercharger ? "<span class='pill sc'" + (s.place ? " title='" + esc(s.place) + "'" : "") + ">Supercharger</span>" :
+          "<span class='pill away'" + (s.place ? " title='" + esc(s.place) + "'" : "") + ">" + (s.kind === "dc" ? "Fast charger" : "Public AC") + "</span>";
+        html += "<tr" + (s.live ? " class='live'" : "") + "><td>" + date + (s.live ? "<span class='pill'>Plugged in</span>" : "") + where +
+          "</td><td class='hide-sm'>" + span + "</td><td class='hide-sm'>" + dur(s.charge_min) + "</td><td>" + kwh(s.kwh) +
+          (s.part_of ? " <span class='muted' title='Only the charging in this period is counted here'>of " + kwh(s.part_of) + "</span>" : "") +
+          "</td><td><span class='share'><span class='bar' title='" + s.solar_pct + "% solar'" + (s.supercharger ? " style='background:var(--sc)'" : "") + "><i style='width:" + s.solar_pct + "%'></i></span>" + s.solar_pct + "%</span>" +
+          "</td><td class='hide-sm'>" + kwh(s.grid_kwh) + "</td><td class='hide-sm'>" + (s.peak_kw ? s.peak_kw.toFixed(1) : "<span class='muted'>n/a</span>") +
+          "</td><td class='hide-sm'>" + (s.batt_kwh ? kwh(s.batt_kwh) + (s.eff_pct ? " <span class='muted'>(" + s.eff_pct + "%)</span>" : "") : "<span class='muted'>n/a</span>") +
+          "</td><td>" + money(s.cost) + (s.away && !s.actual ? " <span class='muted' title='Estimated from the away charging prices in TeslaTrack's config.ini'>est.</span>" : "") +
+          "</td><td class='hide-sm'>" + money(s.saved) + "</td></tr>";
+        return html;
+  }
+
+  function renderChart(list) {
+    var box = $("chart"), tip = $("tip");
+    var old = box.querySelector("svg"); if (old) old.remove();
+    var oe = box.querySelector(".empty"); if (oe) oe.remove();
+    var byMonth = period === "year" || period === "all";
+    $("charttitle").textContent = byMonth ? "Energy by month" : "Energy by day";
+    var buckets = [], idx = {};
+    var r = range(period);
+    if (byMonth) {
+      var start = r[0];
+      if (period === "all") {
+        var first = list.length ? d(list[list.length - 1].start) : new Date();
+        start = new Date(first.getFullYear(), first.getMonth(), 1);
+        var nowd = new Date(); r = [start, new Date(nowd.getFullYear(), nowd.getMonth() + 1, 1)];
+      }
+      for (var m = new Date(r[0]); m < r[1]; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+        var k = m.getFullYear() + "-" + ("0" + (m.getMonth() + 1)).slice(-2);
+        idx[k] = buckets.length; buckets.push({ k: k, label: m.toLocaleDateString([], { month: "short" }), full: m.toLocaleDateString([], { month: "long", year: "numeric" }), s: 0, g: 0, c: 0, n: 0 });
+      }
+    } else {
+      for (var dd = new Date(r[0]); dd < r[1]; dd = new Date(dd.getFullYear(), dd.getMonth(), dd.getDate() + 1)) {
+        var k2 = dd.getFullYear() + "-" + ("0" + (dd.getMonth() + 1)).slice(-2) + "-" + ("0" + dd.getDate()).slice(-2);
+        idx[k2] = buckets.length; buckets.push({ k: k2, label: String(dd.getDate()), full: dd.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }), s: 0, g: 0, c: 0, n: 0 });
+      }
+    }
+    list.forEach(function (s) {
+      if (s.days) {   // spread across the days it charged
+        var counted = {};
+        Object.keys(s.days).forEach(function (day) {
+          var k = byMonth ? day.slice(0, 7) : day, i = idx[k];
+          if (i === undefined) return;
+          buckets[i].s += s.days[day][1]; buckets[i].g += Math.max(0, s.days[day][0] - s.days[day][1]);
+          if (!counted[k]) { buckets[i].n += 1; counted[k] = 1; }
+        });
+        return;
+      }
+      var k = byMonth ? monthKey(when(s)) : dayKey(when(s)), i = idx[k];
+      if (i === undefined) return;
+      if (s.supercharger) buckets[i].c += s.kwh || 0;
+      else { buckets[i].s += s.solar_kwh || 0; buckets[i].g += s.grid_kwh || 0; }
+      buckets[i].n += 1;
+    });
+    var anySc = buckets.some(function (b) { return b.c > 0; });
+    $("lg-sc").hidden = !anySc;
+    var max = 0; buckets.forEach(function (b) { max = Math.max(max, b.s + b.g + b.c); });
+    if (max <= 0) {
+      var e = document.createElement("div"); e.className = "empty";
+      e.textContent = "No charging recorded in this period yet";
+      box.appendChild(e); return;
+    }
+    var nice = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    var step = nice[nice.length - 1]; for (var i = 0; i < nice.length; i++) if (nice[i] * 4 >= max) { step = nice[i]; break; }
+    var ymax = step * 4;
+    var W = box.clientWidth, H = box.clientHeight, ml = 40, mr = 8, mt = 8, mb = 24, iw = W - ml - mr, ih = H - mt - mb;
+    var slot = iw / buckets.length, bw = Math.max(3, Math.min(34, slot * 0.62));
+    var y = function (v) { return mt + ih - v / ymax * ih; };
+    var html = "<g class='axis'>";
+    for (var g = 0; g <= 4; g++) {
+      var v = step * g, yy = y(v);
+      html += "<line class='" + (g === 0 ? "baseline" : "gridline") + "' x1='" + ml + "' x2='" + (W - mr) + "' y1='" + yy + "' y2='" + yy + "'/>";
+      html += "<text x='" + (ml - 8) + "' y='" + (yy + 4) + "' text-anchor='end'>" + v + (g === 4 ? " kWh" : "") + "</text>";
+    }
+    var every = Math.ceil(buckets.length / Math.max(4, Math.floor(iw / 38)));
+    buckets.forEach(function (b, i) {
+      if (i % every === 0) html += "<text x='" + (ml + slot * (i + 0.5)) + "' y='" + (H - 6) + "' text-anchor='middle'>" + b.label + "</text>";
+    });
+    html += "</g>";
+    var rr = Math.min(4, bw / 2);
+    buckets.forEach(function (b, i) {
+      var x = ml + slot * (i + 0.5) - bw / 2, base = y(0);
+      // stacked from the bottom: solar, grid, Supercharger; only the top segment gets rounded corners
+      var segs = [[b.s, "var(--s-solar)"], [b.g, "var(--s-grid)"], [b.c, "var(--sc)"]].filter(function (q) { return q[0] > 0; });
+      var yb = base;
+      segs.forEach(function (q, j) {
+        var h = q[0] / ymax * ih;
+        if (j > 0) yb -= 2;
+        html += barPath(x, yb - h, bw, h, j === segs.length - 1 ? rr : 0, q[1]);
+        yb -= h;
+      });
+      html += "<rect class='hit' data-i='" + i + "' x='" + (ml + slot * i) + "' y='" + mt + "' width='" + slot + "' height='" + ih + "'/>";
+    });
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Charging energy from solar and grid " + (byMonth ? "by month" : "by day"));
+    svg.innerHTML = html;
+    box.insertBefore(svg, tip);
+    svg.addEventListener("mousemove", function (ev) {
+      var t = ev.target; if (!t.classList || !t.classList.contains("hit")) { tip.style.display = "none"; return; }
+      var b = buckets[+t.getAttribute("data-i")];
+      tip.innerHTML = "<div class='t'>" + b.full + "</div>" +
+        "<div class='r'><span class='swatch' style='background:var(--s-solar)'></span>Solar<b>" + kwh(b.s) + " kWh</b></div>" +
+        "<div class='r'><span class='swatch' style='background:var(--s-grid)'></span>Grid<b>" + kwh(b.g) + " kWh</b></div>" +
+        (b.c > 0 ? "<div class='r'><span class='swatch' style='background:var(--sc)'></span>Supercharger<b>" + kwh(b.c) + " kWh</b></div>" : "") +
+        "<div class='r'><span class='swatch'></span>" + b.n + (b.n === 1 ? " session" : " sessions") + "<b>" + kwh(b.s + b.g + b.c) + " kWh</b></div>";
+      tip.style.display = "block";
+      var cx = +t.getAttribute("x") + slot / 2, tx = cx + 12;
+      if (tx + tip.offsetWidth > W) tx = cx - tip.offsetWidth - 12;
+      tip.style.left = tx + "px"; tip.style.top = "6px";
+    });
+    svg.addEventListener("mouseleave", function () { tip.style.display = "none"; });
+  }
+
+  function barPath(x, y, w, h, r, fill) {
+    r = Math.min(r, h, w / 2);
+    var d = "M" + x + "," + (y + h) + " L" + x + "," + (y + r) + " Q" + x + "," + y + " " + (x + r) + "," + y +
+            " L" + (x + w - r) + "," + y + " Q" + (x + w) + "," + y + " " + (x + w) + "," + (y + r) + " L" + (x + w) + "," + (y + h) + " Z";
+    return "<path d='" + d + "' style='fill:" + fill + "'/>";
+  }
+
+  $("period").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    period = b.getAttribute("data-p");
+    var all = $("period").querySelectorAll("button");
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === b);
+    limC = limD = 10;
+    if (data) render();
+  });
+
+  $("csv").addEventListener("click", function () {
+    if (!data) return;
+    var cols = ["start", "end", "kwh", "solar_kwh", "grid_kwh", "solar_pct", "charge_min", "plugged_min", "peak_kw", "batt_kwh", "eff_pct", "cost", "saved", "starts", "stops", "commands", "where"];
+    var lines = [["date", "plugged_in", "unplugged"].concat(cols.slice(2)).join(",")];
+    inPeriod().slice().reverse().forEach(function (s) {
+      // dated by the day it was unplugged; plugged in shows its own date when that was the day before
+      var row = [dayKey(when(s)), (dayKey(s.start) !== dayKey(when(s)) ? dayKey(s.start) + " " : "") + hm(s.start), s.live ? "" : hm(s.end)];
+      cols.slice(2).forEach(function (c) {
+        var v = c === "where" ? (s.away ? (s.supercharger ? "Supercharger" : s.kind === "dc" ? "away fast charger" : "away public AC") +
+          (s.place ? " (" + String(s.place).replace(/[,"]/g, " ") + ")" : "") : "home") : s[c];
+        row.push(v === undefined || v === null ? "" : v);
+      });
+      lines.push(row.join(","));
+    });
+    var blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "solarcharge-sessions-" + period + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  function load() {
+    fetch("/api/sessions", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (j) { data = j; render(); }).catch(function () {});
+  }
+  window.addEventListener("resize", function () { clearTimeout(window._rz); window._rz = setTimeout(function () { if (data) renderChart(inPeriod()); }, 150); });
+  function loadDays() {
+    fetch("/api/export", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (files) {
+      var daily = files.indexOf("daily.csv") >= 0;
+      var months = files.filter(function (f) { return /^minutes-\d{4}-\d{2}\.csv$/.test(f); });
+      if (!daily && !months.length) {
+        $("exports").textContent = "Daily totals and minute data downloads appear here after the first full day is archived (just after midnight).";
+        return;
+      }
+      $("exports").innerHTML = "Download: " + (daily ? "<a href='/export/daily.csv' download>Daily totals (CSV)</a>" : "") +
+        (months.length ? "<br>Minute data: " + months.map(function (f) {
+          var dt = new Date(f.slice(8, 15) + "-15T12:00:00");
+          return "<a href='/export/" + f + "' download>" + dt.toLocaleDateString([], { month: "short", year: "numeric" }) + "</a>";
+        }).join("") : "");
+    }).catch(function () {});
+  }
+  load(); loadDays();
+  setInterval(load, 60000); setInterval(loadDays, 300000);
+})();
+</script>
+<script>
+(function () {
+  var h = document.querySelector("header");
+  function f() { h.classList.toggle("stuck", window.scrollY > 4); }
+  window.addEventListener("scroll", f, { passive: true }); f();
+})();
+</script>
+</body>
+</html>
